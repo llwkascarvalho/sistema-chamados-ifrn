@@ -8,14 +8,14 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
+import org.springframework.security.access.AccessDeniedException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.edu.ifrn.chamados.dto.categoria.CategoriaRequest;
-import br.edu.ifrn.chamados.dto.chamado.AssumirChamadoRequest;
-import br.edu.ifrn.chamados.dto.chamado.CancelarChamadoRequest;
 import br.edu.ifrn.chamados.dto.chamado.ChamadoRequest;
 import br.edu.ifrn.chamados.dto.chamado.InteracaoRequest;
 import br.edu.ifrn.chamados.dto.chamado.ResolverChamadoRequest;
@@ -34,6 +34,11 @@ import jakarta.persistence.EntityManager;
 @SpringBootTest
 @Transactional
 class ChamadoPersistenciaTests {
+    @AfterEach
+    void limparAutenticacao() { AutenticacaoTeste.limpar(); }
+
+    private void como(Long id) { AutenticacaoTeste.como(entityManager.find(br.edu.ifrn.chamados.model.Usuario.class, id)); }
+
 
     private final ChamadoService chamados;
     private final SetorService setores;
@@ -63,6 +68,8 @@ class ChamadoPersistenciaTests {
                 "20260101", TipoUsuario.SOLICITANTE, null, "Chamados@123")).id();
         tecnicoId = usuarios.criar(new UsuarioRequest("Tecnico teste", "fluxo.tecnico@example.com",
                 "20260102", TipoUsuario.TECNICO, setor.id(), "Chamados@123")).id();
+
+        como(solicitanteId);
     }
 
     @Test
@@ -71,10 +78,11 @@ class ChamadoPersistenciaTests {
         assertEquals(StatusChamado.ABERTO, aberto.status());
         assertEquals(Prioridade.MEDIA, aberto.prioridade());
         assertNull(aberto.tecnicoId());
-        chamados.registrarInteracao(aberto.id(), new InteracaoRequest("Mais detalhes do problema", solicitanteId));
-        chamados.assumir(aberto.id(), new AssumirChamadoRequest(tecnicoId));
-        chamados.registrarInteracao(aberto.id(), new InteracaoRequest("Verificando o equipamento", tecnicoId));
-        chamados.resolver(aberto.id(), new ResolverChamadoRequest(tecnicoId, "Cabo substituido"));
+        chamados.registrarInteracao(aberto.id(), new InteracaoRequest("Mais detalhes do problema"));
+        como(tecnicoId);
+        chamados.assumir(aberto.id());
+        chamados.registrarInteracao(aberto.id(), new InteracaoRequest("Verificando o equipamento"));
+        chamados.resolver(aberto.id(), new ResolverChamadoRequest("Cabo substituido"));
         entityManager.flush();
         entityManager.clear();
 
@@ -93,7 +101,7 @@ class ChamadoPersistenciaTests {
     @Test
     void devePersistirCancelamentoEBloquearNovasAcoes() {
         var aberto = chamados.abrir(abertura());
-        chamados.cancelar(aberto.id(), new CancelarChamadoRequest(solicitanteId));
+        chamados.cancelar(aberto.id());
         entityManager.flush();
         entityManager.clear();
 
@@ -114,15 +122,19 @@ class ChamadoPersistenciaTests {
                 "20260104", TipoUsuario.SOLICITANTE, null, "Chamados@123"));
         var aberto = chamados.abrir(abertura());
 
-        assertThrows(RegraNegocioException.class,
-                () -> chamados.assumir(aberto.id(), new AssumirChamadoRequest(outroTecnico.id())));
-        assertThrows(RegraNegocioException.class,
-                () -> chamados.cancelar(aberto.id(), new CancelarChamadoRequest(outroSolicitante.id())));
-        assertThrows(RegraNegocioException.class,
-                () -> chamados.registrarInteracao(aberto.id(), new InteracaoRequest("Teste", outroTecnico.id())));
+        como(outroTecnico.id());
+        assertThrows(AccessDeniedException.class,
+                () -> chamados.assumir(aberto.id()));
+        como(outroSolicitante.id());
+        assertThrows(AccessDeniedException.class,
+                () -> chamados.cancelar(aberto.id()));
+        como(outroTecnico.id());
+        assertThrows(AccessDeniedException.class,
+                () -> chamados.registrarInteracao(aberto.id(), new InteracaoRequest("Teste")));
         entityManager.flush();
         entityManager.clear();
 
+        como(solicitanteId);
         var salvo = chamados.buscar(aberto.id());
         assertEquals(StatusChamado.ABERTO, salvo.status());
         assertNull(salvo.tecnicoId());
@@ -131,16 +143,17 @@ class ChamadoPersistenciaTests {
     }
 
     private ChamadoRequest abertura() {
-        return new ChamadoRequest("Sem rede", "Wi-Fi indisponivel", "Laboratorio 1", null,
-                solicitanteId, categoriaId);
+        return new ChamadoRequest("Sem rede", "Wi-Fi indisponivel", "Laboratorio 1", null, categoriaId);
     }
 
     private void verificarBloqueioAposEncerramento(Long id) {
-        assertThrows(RegraNegocioException.class, () -> chamados.assumir(id, new AssumirChamadoRequest(tecnicoId)));
+        como(tecnicoId);
+        assertThrows(RegraNegocioException.class, () -> chamados.assumir(id));
         assertThrows(RegraNegocioException.class,
-                () -> chamados.resolver(id, new ResolverChamadoRequest(tecnicoId, "Outra solucao")));
-        assertThrows(RegraNegocioException.class, () -> chamados.cancelar(id, new CancelarChamadoRequest(solicitanteId)));
+                () -> chamados.resolver(id, new ResolverChamadoRequest("Outra solucao")));
+        como(solicitanteId);
+        assertThrows(RegraNegocioException.class, () -> chamados.cancelar(id));
         assertThrows(RegraNegocioException.class,
-                () -> chamados.registrarInteracao(id, new InteracaoRequest("Nova interacao", solicitanteId)));
+                () -> chamados.registrarInteracao(id, new InteracaoRequest("Nova interacao")));
     }
 }

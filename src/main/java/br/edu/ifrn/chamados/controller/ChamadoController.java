@@ -14,8 +14,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import br.edu.ifrn.chamados.dto.chamado.AssumirChamadoRequest;
-import br.edu.ifrn.chamados.dto.chamado.CancelarChamadoRequest;
 import br.edu.ifrn.chamados.dto.chamado.ChamadoFiltro;
 import br.edu.ifrn.chamados.dto.chamado.ChamadoRequest;
 import br.edu.ifrn.chamados.dto.chamado.ChamadoResumoResponse;
@@ -51,8 +49,8 @@ public class ChamadoController {
     }
 
     @PatchMapping("/{id}/assumir")
-    public ChamadoResponse assumir(@PathVariable Long id, @Valid @RequestBody AssumirChamadoRequest request) {
-        return chamadoService.assumir(id, request);
+    public ChamadoResponse assumir(@PathVariable Long id) {
+        return chamadoService.assumir(id);
     }
 
     @PatchMapping("/{id}/resolver")
@@ -61,8 +59,8 @@ public class ChamadoController {
     }
 
     @PatchMapping("/{id}/cancelar")
-    public ChamadoResponse cancelar(@PathVariable Long id, @Valid @RequestBody CancelarChamadoRequest request) {
-        return chamadoService.cancelar(id, request);
+    public ChamadoResponse cancelar(@PathVariable Long id) {
+        return chamadoService.cancelar(id);
     }
 
     @PostMapping("/{id}/interacoes")

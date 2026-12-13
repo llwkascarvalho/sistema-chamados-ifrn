@@ -34,7 +34,7 @@ class MapperTests {
     @Test
     void naoDevePreencherEstadoEDatasPeloMapperDeEntrada() {
         var mapper = new ChamadoMapperImpl(new InteracaoMapperImpl());
-        var entity = mapper.toEntity(new ChamadoRequest("Rede", "Falha", "Lab", null, 1L, 1L));
+        var entity = mapper.toEntity(new ChamadoRequest("Rede", "Falha", "Lab", null, 1L));
         assertNull(entity.getId()); assertNull(entity.getStatus()); assertNull(entity.getDataAbertura());
         assertEquals("Rede", entity.getTitulo());
     }

@@ -1,4 +1,8 @@
 package br.edu.ifrn.chamados;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.junit.jupiter.api.AfterEach;
+
 
 import br.edu.ifrn.chamados.mapper.*;
 
@@ -39,6 +43,16 @@ import br.edu.ifrn.chamados.service.ChamadoService;
 
 @ExtendWith(MockitoExtension.class)
 class ListagemServiceTests {
+    @org.junit.jupiter.api.BeforeEach
+    void autenticarAdmin() {
+        var admin = new br.edu.ifrn.chamados.model.Usuario();
+        admin.setId(999L); admin.setTipo(br.edu.ifrn.chamados.model.TipoUsuario.ADMIN);
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(admin, null, admin.getAuthorities()));
+    }
+    @AfterEach
+    void limparAutenticacao() { SecurityContextHolder.clearContext(); }
+
 
     @Mock private ChamadoRepository chamados;
     @Mock private UsuarioRepository usuarios;
@@ -49,7 +63,7 @@ class ListagemServiceTests {
 
     @BeforeEach
     void configurar() {
-        service = new ChamadoService(new ChamadoMapperImpl(new InteracaoMapperImpl()), new InteracaoMapperImpl(), chamados, usuarios, categorias, interacoes);
+        service = new ChamadoService(new ChamadoMapperImpl(new InteracaoMapperImpl()), new InteracaoMapperImpl(), chamados, usuarios, categorias, interacoes, new br.edu.ifrn.chamados.security.UsuarioAutenticado());
     }
 
     @Test
