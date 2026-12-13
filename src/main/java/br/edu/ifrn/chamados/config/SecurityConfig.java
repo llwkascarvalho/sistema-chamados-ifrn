@@ -64,6 +64,15 @@ public class SecurityConfig {
                         .accessDeniedHandler((req, res, error) -> erros.responder(req, res, 403, "Acesso negado")))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/auth/login", "/auth/registrar").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/setores", "/setores/*", "/setores/*/categorias",
+                                "/categorias", "/categorias/*").authenticated()
+                        .requestMatchers("/setores/**", "/categorias/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/usuarios/*/chamados").authenticated()
+                        .requestMatchers("/usuarios/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/chamados").hasRole("SOLICITANTE")
+                        .requestMatchers(HttpMethod.PATCH, "/chamados/*/assumir", "/chamados/*/resolver").hasRole("TECNICO")
+                        .requestMatchers(HttpMethod.PATCH, "/chamados/*/cancelar").hasRole("SOLICITANTE")
+                        .requestMatchers(HttpMethod.POST, "/chamados/*/interacoes").hasAnyRole("SOLICITANTE", "TECNICO")
                         .anyRequest().authenticated())
                 .addFilterBefore(jwt, UsernamePasswordAuthenticationFilter.class)
                 .build();

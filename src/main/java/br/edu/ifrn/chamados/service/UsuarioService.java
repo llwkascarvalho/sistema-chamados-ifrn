@@ -6,6 +6,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.edu.ifrn.chamados.dto.usuario.UsuarioRequest;
+import br.edu.ifrn.chamados.dto.usuario.UsuarioAtualizacaoRequest;
+import org.springframework.security.access.prepost.PreAuthorize;
 import br.edu.ifrn.chamados.dto.usuario.UsuarioResponse;
 import br.edu.ifrn.chamados.exception.RecursoNaoEncontradoException;
 import br.edu.ifrn.chamados.exception.RegraNegocioException;
@@ -54,6 +56,32 @@ public class UsuarioService {
             throw new RegraNegocioException("Email ja cadastrado");
         }
         preencher(usuario, request);
+        return mapper.toResponse(usuarioRepository.save(usuario));
+    }
+
+    @Transactional
+    public UsuarioResponse atualizarParcial(Long id, UsuarioAtualizacaoRequest request) {
+        Usuario usuario = buscarEntidade(id);
+        if (request.email() != null && usuarioRepository.existsByEmailIgnoreCaseAndIdNot(request.email(), id)) {
+            throw new RegraNegocioException("Email ja cadastrado");
+        }
+        if (request.setorId() != null) {
+            usuario.setSetor(setorRepository.findById(request.setorId())
+                    .orElseThrow(() -> new RecursoNaoEncontradoException("Setor nao encontrado")));
+        }
+        mapper.atualizarParcial(request, usuario);
+        if (request.senha() != null) usuario.setSenha(passwordEncoder.encode(request.senha()));
+        return mapper.toResponse(usuarioRepository.save(usuario));
+    }
+
+    @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
+    public UsuarioResponse desativar(Long id) {
+        Usuario usuario = buscarEntidade(id);
+        if (usuario.getTipo() != TipoUsuario.TECNICO) {
+            throw new RegraNegocioException("Apenas tecnicos podem ser desativados por esta operacao");
+        }
+        usuario.setAtivo(false);
         return mapper.toResponse(usuarioRepository.save(usuario));
     }
 
