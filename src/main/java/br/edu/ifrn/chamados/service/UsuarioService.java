@@ -15,6 +15,7 @@ import br.edu.ifrn.chamados.model.Usuario;
 import br.edu.ifrn.chamados.repository.SetorRepository;
 import br.edu.ifrn.chamados.repository.UsuarioRepository;
 import br.edu.ifrn.chamados.mapper.UsuarioMapper;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -23,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 public class UsuarioService {
 
     private final UsuarioMapper mapper;
+    private final PasswordEncoder passwordEncoder;
 
     private final UsuarioRepository usuarioRepository;
     private final SetorRepository setorRepository;
@@ -65,6 +67,7 @@ public class UsuarioService {
                     .orElseThrow(() -> new RecursoNaoEncontradoException("Setor nao encontrado"));
         }
         mapper.atualizar(request, usuario);
+        usuario.setSenha(passwordEncoder.encode(request.senha()));
         usuario.setSetor(setor);
     }
 

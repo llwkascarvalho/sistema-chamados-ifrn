@@ -208,7 +208,7 @@ class ListagemPersistenciaTests {
     }
 
     private Long criarUsuario(String nome, String email, TipoUsuario tipo, Long setorId) {
-        return usuarios.criar(new UsuarioRequest(nome, email, "20260100", tipo, setorId)).id();
+        return usuarios.criar(new UsuarioRequest(nome, email, "20260100", tipo, setorId, "Chamados@123")).id();
     }
 
     private Long abrir(Long solicitanteId, Long categoriaId, Prioridade prioridade, int dia) {

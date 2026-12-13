@@ -51,8 +51,8 @@ class ValidacaoDtosTests {
                 new SetorRequest(" ", "COTIC"),
                 new SetorRequest("TI", "A".repeat(21)),
                 new CategoriaRequest("Rede", "Descricao", null),
-                new UsuarioRequest("Ana", "email-invalido", "123", TipoUsuario.SOLICITANTE, null),
-                new UsuarioRequest("Ana", "ana@example.com", "123", null, null),
+                new UsuarioRequest("Ana", "email-invalido", "123", TipoUsuario.SOLICITANTE, null, "Chamados@123"),
+                new UsuarioRequest("Ana", "ana@example.com", "123", null, null, "Chamados@123"),
                 new ChamadoRequest("Titulo", "Descricao", "Sala", null, 0L, 1L),
                 new ChamadoRequest("Titulo", "Descricao", "A".repeat(201), null, 1L, 1L),
                 new AssumirChamadoRequest(null),
@@ -69,7 +69,7 @@ class ValidacaoDtosTests {
 
     @Test
     void deveAceitarSolicitanteSemSetor() {
-        var requisicao = new UsuarioRequest("Ana", "ana@example.com", "123", TipoUsuario.SOLICITANTE, null);
+        var requisicao = new UsuarioRequest("Ana", "ana@example.com", "123", TipoUsuario.SOLICITANTE, null, "Chamados@123");
         assertTrue(validator.validate(requisicao).isEmpty());
     }
 }

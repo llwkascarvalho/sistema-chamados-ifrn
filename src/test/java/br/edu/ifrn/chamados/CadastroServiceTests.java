@@ -51,7 +51,7 @@ class CadastroServiceTests {
     void configurar() {
         setorService = new SetorService(new SetorMapperImpl(), setores, categorias, usuarios, chamados);
         categoriaService = new CategoriaService(new CategoriaMapperImpl(), categorias, setores, chamados);
-        usuarioService = new UsuarioService(new UsuarioMapperImpl(), usuarios, setores);
+        usuarioService = new UsuarioService(new UsuarioMapperImpl(), new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder(), usuarios, setores);
     }
 
     @Test
@@ -163,14 +163,14 @@ class CadastroServiceTests {
 
     @Test
     void deveRejeitarTecnicoSemSetor() {
-        var request = new UsuarioRequest("Ana", "ana@example.com", "123", TipoUsuario.TECNICO, null);
+        var request = new UsuarioRequest("Ana", "ana@example.com", "123", TipoUsuario.TECNICO, null, "Chamados@123");
         assertThrows(RegraNegocioException.class, () -> usuarioService.criar(request));
         verify(usuarios, never()).save(any());
     }
 
     @Test
     void deveRejeitarUsuarioComSetorInexistente() {
-        var request = new UsuarioRequest("Ana", "ana@example.com", "123", TipoUsuario.TECNICO, 99L);
+        var request = new UsuarioRequest("Ana", "ana@example.com", "123", TipoUsuario.TECNICO, 99L, "Chamados@123");
         assertThrows(RecursoNaoEncontradoException.class, () -> usuarioService.criar(request));
         verify(usuarios, never()).save(any());
     }
@@ -190,6 +190,6 @@ class CadastroServiceTests {
     }
 
     private UsuarioRequest solicitante() {
-        return new UsuarioRequest("Ana", "ana@example.com", "123", TipoUsuario.SOLICITANTE, null);
+        return new UsuarioRequest("Ana", "ana@example.com", "123", TipoUsuario.SOLICITANTE, null, "Chamados@123");
     }
 }

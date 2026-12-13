@@ -13,5 +13,6 @@ public record UsuarioRequest(
         @Size(max = 255, message = "Email deve ter ate 255 caracteres") String email,
         @NotBlank(message = "Matricula e obrigatoria") @Size(max = 30, message = "Matricula deve ter ate 30 caracteres") String matricula,
         @NotNull(message = "Tipo e obrigatorio") TipoUsuario tipo,
-        @Positive(message = "Setor deve ter um id positivo") Long setorId) {
+        @Positive(message = "Setor deve ter um id positivo") Long setorId,
+        @NotBlank(message = "Senha e obrigatoria") @Size(min = 8, max = 72, message = "Senha deve ter entre 8 e 72 caracteres") String senha) {
 }

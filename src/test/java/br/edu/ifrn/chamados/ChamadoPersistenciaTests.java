@@ -60,9 +60,9 @@ class ChamadoPersistenciaTests {
         var setor = setores.criar(new SetorRequest("Setor de suporte teste", "TEST-FLUXO"));
         categoriaId = categorias.criar(new CategoriaRequest("Rede teste", "Wi-Fi", setor.id())).id();
         solicitanteId = usuarios.criar(new UsuarioRequest("Solicitante teste", "fluxo.solicitante@example.com",
-                "20260101", TipoUsuario.SOLICITANTE, null)).id();
+                "20260101", TipoUsuario.SOLICITANTE, null, "Chamados@123")).id();
         tecnicoId = usuarios.criar(new UsuarioRequest("Tecnico teste", "fluxo.tecnico@example.com",
-                "20260102", TipoUsuario.TECNICO, setor.id())).id();
+                "20260102", TipoUsuario.TECNICO, setor.id(), "Chamados@123")).id();
     }
 
     @Test
@@ -109,9 +109,9 @@ class ChamadoPersistenciaTests {
     void deveManterChamadoAbertoAoRejeitarTecnicoDeOutroSetorETerceiros() {
         var outroSetor = setores.criar(new SetorRequest("Outro setor de teste", "TEST-OUTRO"));
         var outroTecnico = usuarios.criar(new UsuarioRequest("Outro tecnico", "fluxo.outro@example.com",
-                "20260103", TipoUsuario.TECNICO, outroSetor.id()));
+                "20260103", TipoUsuario.TECNICO, outroSetor.id(), "Chamados@123"));
         var outroSolicitante = usuarios.criar(new UsuarioRequest("Outro solicitante", "fluxo.terceiro@example.com",
-                "20260104", TipoUsuario.SOLICITANTE, null));
+                "20260104", TipoUsuario.SOLICITANTE, null, "Chamados@123"));
         var aberto = chamados.abrir(abertura());
 
         assertThrows(RegraNegocioException.class,

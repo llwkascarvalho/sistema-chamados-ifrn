@@ -19,6 +19,13 @@ public interface UsuarioMapper {
     UsuarioResponse toResponse(Usuario entity);
     List<UsuarioResponse> toResponseList(List<Usuario> entities);
 
+    @BeanMapping(ignoreByDefault = true)
+    @Mapping(target = "nome", source = "nome")
+    @Mapping(target = "email", source = "email")
+    @Mapping(target = "matricula", source = "matricula")
+    @Mapping(target = "tipo", source = "tipo")
+    @Mapping(target = "senha", ignore = true)
+    @Mapping(target = "ativo", ignore = true)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "setor", ignore = true)
     Usuario toEntity(UsuarioRequest request);
