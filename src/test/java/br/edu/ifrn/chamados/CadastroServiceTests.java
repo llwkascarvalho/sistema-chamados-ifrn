@@ -1,5 +1,7 @@
 package br.edu.ifrn.chamados;
 
+import br.edu.ifrn.chamados.mapper.*;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -47,9 +49,9 @@ class CadastroServiceTests {
 
     @BeforeEach
     void configurar() {
-        setorService = new SetorService(setores, categorias, usuarios, chamados);
-        categoriaService = new CategoriaService(categorias, setores, chamados);
-        usuarioService = new UsuarioService(usuarios, setores);
+        setorService = new SetorService(new SetorMapperImpl(), setores, categorias, usuarios, chamados);
+        categoriaService = new CategoriaService(new CategoriaMapperImpl(), categorias, setores, chamados);
+        usuarioService = new UsuarioService(new UsuarioMapperImpl(), usuarios, setores);
     }
 
     @Test

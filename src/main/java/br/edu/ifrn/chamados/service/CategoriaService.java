@@ -14,6 +14,7 @@ import br.edu.ifrn.chamados.model.Setor;
 import br.edu.ifrn.chamados.repository.CategoriaRepository;
 import br.edu.ifrn.chamados.repository.ChamadoRepository;
 import br.edu.ifrn.chamados.repository.SetorRepository;
+import br.edu.ifrn.chamados.mapper.CategoriaMapper;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -21,12 +22,14 @@ import lombok.RequiredArgsConstructor;
 @Transactional(readOnly = true)
 public class CategoriaService {
 
+    private final CategoriaMapper mapper;
+
     private final CategoriaRepository categoriaRepository;
     private final SetorRepository setorRepository;
     private final ChamadoRepository chamadoRepository;
 
     public Page<CategoriaResponse> listar(String nome, Long setorId, Pageable pageable) {
-        return categoriaRepository.listar(nome, setorId, pageable).map(this::resposta);
+        return categoriaRepository.listar(nome, setorId, pageable).map(mapper::toResponse);
     }
 
     public Page<CategoriaResponse> listarPorSetor(Long setorId, String nome, Pageable pageable) {
@@ -35,21 +38,21 @@ public class CategoriaService {
     }
 
     public CategoriaResponse buscar(Long id) {
-        return resposta(buscarEntidade(id));
+        return mapper.toResponse(buscarEntidade(id));
     }
 
     @Transactional
     public CategoriaResponse criar(CategoriaRequest request) {
-        Categoria categoria = new Categoria();
+        Categoria categoria = mapper.toEntity(request);
         preencher(categoria, request);
-        return resposta(categoriaRepository.save(categoria));
+        return mapper.toResponse(categoriaRepository.save(categoria));
     }
 
     @Transactional
     public CategoriaResponse atualizar(Long id, CategoriaRequest request) {
         Categoria categoria = buscarEntidade(id);
         preencher(categoria, request);
-        return resposta(categoriaRepository.save(categoria));
+        return mapper.toResponse(categoriaRepository.save(categoria));
     }
 
     @Transactional
@@ -63,8 +66,7 @@ public class CategoriaService {
 
     private void preencher(Categoria categoria, CategoriaRequest request) {
         Setor setor = buscarSetor(request.setorId());
-        categoria.setNome(request.nome());
-        categoria.setDescricao(request.descricao());
+        mapper.atualizar(request, categoria);
         categoria.setSetor(setor);
     }
 
@@ -78,8 +80,4 @@ public class CategoriaService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Categoria nao encontrada"));
     }
 
-    private CategoriaResponse resposta(Categoria categoria) {
-        return new CategoriaResponse(categoria.getId(), categoria.getNome(), categoria.getDescricao(),
-                categoria.getSetor().getId());
-    }
 }

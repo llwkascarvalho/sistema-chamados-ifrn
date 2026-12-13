@@ -30,12 +30,17 @@ import br.edu.ifrn.chamados.repository.CategoriaRepository;
 import br.edu.ifrn.chamados.repository.ChamadoRepository;
 import br.edu.ifrn.chamados.repository.InteracaoRepository;
 import br.edu.ifrn.chamados.repository.UsuarioRepository;
+import br.edu.ifrn.chamados.mapper.ChamadoMapper;
+import br.edu.ifrn.chamados.mapper.InteracaoMapper;
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ChamadoService {
+
+    private final ChamadoMapper mapper;
+    private final InteracaoMapper interacaoMapper;
 
     private final ChamadoRepository chamadoRepository;
     private final UsuarioRepository usuarioRepository;
@@ -49,7 +54,7 @@ public class ChamadoService {
         }
         return chamadoRepository.listar(filtro.status(), filtro.prioridade(), filtro.setorId(),
                 filtro.categoriaId(), filtro.solicitanteId(), filtro.tecnicoId(),
-                filtro.dataInicio(), filtro.dataFim(), pageable).map(this::resumo);
+                filtro.dataInicio(), filtro.dataFim(), pageable).map(mapper::toResumo);
     }
 
     public Page<ChamadoResumoResponse> listarPorUsuario(Long usuarioId, StatusChamado status, Pageable pageable) {
@@ -57,7 +62,7 @@ public class ChamadoService {
         Page<Chamado> pagina = usuario.getTipo() == TipoUsuario.SOLICITANTE
                 ? chamadoRepository.listarPorSolicitante(usuarioId, status, pageable)
                 : chamadoRepository.listarPorTecnico(usuarioId, status, pageable);
-        return pagina.map(this::resumo);
+        return pagina.map(mapper::toResumo);
     }
 
     @Transactional
@@ -68,20 +73,17 @@ public class ChamadoService {
         }
         Categoria categoria = categoriaRepository.findById(request.categoriaId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Categoria nao encontrada"));
-        Chamado chamado = new Chamado();
-        chamado.setTitulo(request.titulo());
-        chamado.setDescricao(request.descricao());
-        chamado.setLocal(request.local());
+        Chamado chamado = mapper.toEntity(request);
         chamado.setPrioridade(request.prioridade() == null ? Prioridade.MEDIA : request.prioridade());
         chamado.setStatus(StatusChamado.ABERTO);
         chamado.setDataAbertura(LocalDateTime.now());
         chamado.setSolicitante(solicitante);
         chamado.setCategoria(categoria);
-        return resposta(chamadoRepository.save(chamado));
+        return mapper.toResponse(chamadoRepository.save(chamado));
     }
 
     public ChamadoResponse buscar(Long id) {
-        return resposta(buscarEntidade(id));
+        return mapper.toResponse(buscarEntidade(id));
     }
 
     @Transactional
@@ -95,7 +97,7 @@ public class ChamadoService {
         }
         chamado.setTecnico(tecnico);
         chamado.setStatus(StatusChamado.EM_ATENDIMENTO);
-        return resposta(chamadoRepository.save(chamado));
+        return mapper.toResponse(chamadoRepository.save(chamado));
     }
 
     @Transactional
@@ -112,10 +114,10 @@ public class ChamadoService {
         if (request.solucao() == null || request.solucao().isBlank()) {
             throw new RegraNegocioException("Solucao e obrigatoria para resolver o chamado");
         }
-        chamado.setSolucao(request.solucao());
+        mapper.aplicarSolucao(request, chamado);
         chamado.setStatus(StatusChamado.RESOLVIDO);
         chamado.setDataFechamento(LocalDateTime.now());
-        return resposta(chamadoRepository.save(chamado));
+        return mapper.toResponse(chamadoRepository.save(chamado));
     }
 
     @Transactional
@@ -129,7 +131,7 @@ public class ChamadoService {
         }
         chamado.setStatus(StatusChamado.CANCELADO);
         chamado.setDataFechamento(LocalDateTime.now());
-        return resposta(chamadoRepository.save(chamado));
+        return mapper.toResponse(chamadoRepository.save(chamado));
     }
 
     @Transactional
@@ -144,13 +146,12 @@ public class ChamadoService {
         if (!solicitante && !tecnico) {
             throw new RegraNegocioException("Apenas o solicitante e o tecnico atribuido podem registrar interacoes");
         }
-        Interacao interacao = new Interacao();
-        interacao.setTexto(request.texto());
+        Interacao interacao = interacaoMapper.toEntity(request);
         interacao.setDataHora(LocalDateTime.now());
         interacao.setChamado(chamado);
         interacao.setAutor(autor);
         chamado.getInteracoes().add(interacao);
-        return respostaInteracao(interacaoRepository.save(interacao));
+        return interacaoMapper.toResponse(interacaoRepository.save(interacao));
     }
 
     private void validarAberto(Chamado chamado) {
@@ -169,24 +170,4 @@ public class ChamadoService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuario nao encontrado"));
     }
 
-    private ChamadoResumoResponse resumo(Chamado chamado) {
-        Long tecnicoId = chamado.getTecnico() == null ? null : chamado.getTecnico().getId();
-        return new ChamadoResumoResponse(chamado.getId(), chamado.getTitulo(), chamado.getLocal(),
-                chamado.getPrioridade(), chamado.getStatus(), chamado.getDataAbertura(), chamado.getDataFechamento(),
-                chamado.getSolicitante().getId(), chamado.getCategoria().getId(), tecnicoId);
-    }
-
-    private ChamadoResponse resposta(Chamado chamado) {
-        Long tecnicoId = chamado.getTecnico() == null ? null : chamado.getTecnico().getId();
-        return new ChamadoResponse(chamado.getId(), chamado.getTitulo(), chamado.getDescricao(),
-                chamado.getLocal(), chamado.getPrioridade(), chamado.getStatus(), chamado.getDataAbertura(),
-                chamado.getDataFechamento(), chamado.getSolucao(), chamado.getSolicitante().getId(),
-                chamado.getCategoria().getId(), tecnicoId,
-                chamado.getInteracoes().stream().map(this::respostaInteracao).toList());
-    }
-
-    private InteracaoResponse respostaInteracao(Interacao interacao) {
-        return new InteracaoResponse(interacao.getId(), interacao.getTexto(), interacao.getDataHora(),
-                interacao.getAutor().getId());
-    }
 }

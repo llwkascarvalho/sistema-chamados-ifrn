@@ -111,7 +111,10 @@ preservando os vínculos do banco.
 
 Os pacotes `controller`, `service`, `repository` e `model` separam as camadas.
 As regras ficam nos Services, a injeção usa construtores e os DTOs em `record`
-representam entradas e saídas. O `@RestControllerAdvice` padroniza os erros.
+representam entradas e saídas. Os mappers MapStruct do pacote `mapper` são
+gerados na compilação e injetados nos Services. As implementações podem ser
+consultadas em `target/generated-sources/annotations`. O `@RestControllerAdvice`
+padroniza os erros.
 
 A conexão vem de `DB_URL`, `DB_USERNAME` e `DB_PASSWORD`. O Compose fornece
 valores locais de exemplo. O PostgreSQL do Compose usa um volume próprio,

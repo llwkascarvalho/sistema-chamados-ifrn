@@ -79,7 +79,7 @@ class ChamadoControllerTests {
         var data = LocalDateTime.now();
         when(service.buscar(10L)).thenReturn(new ChamadoResponse(10L, "Sem rede", "Wi-Fi", "Sala 1",
                 Prioridade.MEDIA, StatusChamado.EM_ATENDIMENTO, data, null, null, 1L, 1L, 2L,
-                List.of(new InteracaoResponse(5L, "Verificando", data, 2L))));
+                List.of(new InteracaoResponse(5L, "Verificando", data, 2L)), null, null));
         mockMvc.perform(get("/chamados/10"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(10))
                 .andExpect(jsonPath("$.interacoes[0].texto").value("Verificando"))
@@ -175,6 +175,6 @@ class ChamadoControllerTests {
 
     private ChamadoResponse resposta(StatusChamado status) {
         return new ChamadoResponse(10L, "Sem rede", "Wi-Fi indisponivel", "Sala 1", Prioridade.MEDIA,
-                status, LocalDateTime.now(), null, null, 1L, 1L, null, List.of());
+                status, LocalDateTime.now(), null, null, 1L, 1L, null, List.of(), null, null);
     }
 }

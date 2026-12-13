@@ -1,5 +1,7 @@
 package br.edu.ifrn.chamados;
 
+import br.edu.ifrn.chamados.mapper.*;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -47,7 +49,7 @@ class ListagemServiceTests {
 
     @BeforeEach
     void configurar() {
-        service = new ChamadoService(chamados, usuarios, categorias, interacoes);
+        service = new ChamadoService(new ChamadoMapperImpl(new InteracaoMapperImpl()), new InteracaoMapperImpl(), chamados, usuarios, categorias, interacoes);
     }
 
     @Test

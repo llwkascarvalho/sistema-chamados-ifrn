@@ -14,6 +14,7 @@ import br.edu.ifrn.chamados.model.TipoUsuario;
 import br.edu.ifrn.chamados.model.Usuario;
 import br.edu.ifrn.chamados.repository.SetorRepository;
 import br.edu.ifrn.chamados.repository.UsuarioRepository;
+import br.edu.ifrn.chamados.mapper.UsuarioMapper;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -21,15 +22,17 @@ import lombok.RequiredArgsConstructor;
 @Transactional(readOnly = true)
 public class UsuarioService {
 
+    private final UsuarioMapper mapper;
+
     private final UsuarioRepository usuarioRepository;
     private final SetorRepository setorRepository;
 
     public Page<UsuarioResponse> listar(String nome, TipoUsuario tipo, Long setorId, Pageable pageable) {
-        return usuarioRepository.listar(nome, tipo, setorId, pageable).map(this::resposta);
+        return usuarioRepository.listar(nome, tipo, setorId, pageable).map(mapper::toResponse);
     }
 
     public UsuarioResponse buscar(Long id) {
-        return resposta(buscarEntidade(id));
+        return mapper.toResponse(buscarEntidade(id));
     }
 
     @Transactional
@@ -37,9 +40,9 @@ public class UsuarioService {
         if (usuarioRepository.existsByEmailIgnoreCase(request.email())) {
             throw new RegraNegocioException("Email ja cadastrado");
         }
-        Usuario usuario = new Usuario();
+        Usuario usuario = mapper.toEntity(request);
         preencher(usuario, request);
-        return resposta(usuarioRepository.save(usuario));
+        return mapper.toResponse(usuarioRepository.save(usuario));
     }
 
     @Transactional
@@ -49,7 +52,7 @@ public class UsuarioService {
             throw new RegraNegocioException("Email ja cadastrado");
         }
         preencher(usuario, request);
-        return resposta(usuarioRepository.save(usuario));
+        return mapper.toResponse(usuarioRepository.save(usuario));
     }
 
     private void preencher(Usuario usuario, UsuarioRequest request) {
@@ -61,10 +64,7 @@ public class UsuarioService {
             setor = setorRepository.findById(request.setorId())
                     .orElseThrow(() -> new RecursoNaoEncontradoException("Setor nao encontrado"));
         }
-        usuario.setNome(request.nome());
-        usuario.setEmail(request.email());
-        usuario.setMatricula(request.matricula());
-        usuario.setTipo(request.tipo());
+        mapper.atualizar(request, usuario);
         usuario.setSetor(setor);
     }
 
@@ -73,9 +73,4 @@ public class UsuarioService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuario nao encontrado"));
     }
 
-    private UsuarioResponse resposta(Usuario usuario) {
-        Long setorId = usuario.getSetor() == null ? null : usuario.getSetor().getId();
-        return new UsuarioResponse(usuario.getId(), usuario.getNome(), usuario.getEmail(),
-                usuario.getMatricula(), usuario.getTipo(), setorId);
-    }
 }
