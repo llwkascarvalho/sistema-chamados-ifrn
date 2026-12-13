@@ -22,6 +22,10 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/chamados
       DB_USERNAME: chamados
       DB_PASSWORD: chamados_local
+      JWT_SECRET: ${JWT_SECRET:-}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-3600}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@ifrn.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@123}
     depends_on:
       postgres:
         condition: service_healthy

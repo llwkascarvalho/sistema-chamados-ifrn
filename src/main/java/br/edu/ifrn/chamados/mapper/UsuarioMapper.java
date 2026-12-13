@@ -10,6 +10,7 @@ import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.mapstruct.ReportingPolicy;
 
 import br.edu.ifrn.chamados.model.Usuario;
+import br.edu.ifrn.chamados.dto.auth.RegistrarRequest;
 import br.edu.ifrn.chamados.dto.usuario.UsuarioRequest;
 import br.edu.ifrn.chamados.dto.usuario.UsuarioResponse;
 
@@ -29,6 +30,14 @@ public interface UsuarioMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "setor", ignore = true)
     Usuario toEntity(UsuarioRequest request);
+
+    @BeanMapping(ignoreByDefault = true)
+    @Mapping(target = "nome", source = "nome")
+    @Mapping(target = "email", source = "email")
+    @Mapping(target = "matricula", source = "matricula")
+    @Mapping(target = "senha", ignore = true)
+    @Mapping(target = "tipo", ignore = true)
+    Usuario registrar(RegistrarRequest request);
 
     @InheritConfiguration(name = "toEntity")
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)

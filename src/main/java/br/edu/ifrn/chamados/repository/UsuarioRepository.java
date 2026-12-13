@@ -1,6 +1,7 @@
 package br.edu.ifrn.chamados.repository;
 
 import java.util.Optional;
+import org.springframework.data.jpa.repository.EntityGraph;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -12,6 +13,7 @@ import br.edu.ifrn.chamados.model.Usuario;
 
 public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
+    @EntityGraph(attributePaths = "setor")
     Optional<Usuario> findByEmailIgnoreCase(String email);
 
     @Query("""
