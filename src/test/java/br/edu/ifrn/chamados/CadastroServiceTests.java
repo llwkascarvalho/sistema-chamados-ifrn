@@ -1,5 +1,7 @@
 package br.edu.ifrn.chamados;
 
+import br.edu.ifrn.chamados.mapper.*;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -47,9 +49,9 @@ class CadastroServiceTests {
 
     @BeforeEach
     void configurar() {
-        setorService = new SetorService(setores, categorias, usuarios, chamados);
-        categoriaService = new CategoriaService(categorias, setores, chamados);
-        usuarioService = new UsuarioService(usuarios, setores);
+        setorService = new SetorService(new SetorMapperImpl(), setores, categorias, usuarios, chamados);
+        categoriaService = new CategoriaService(new CategoriaMapperImpl(), categorias, setores, chamados);
+        usuarioService = new UsuarioService(new UsuarioMapperImpl(), new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder(), usuarios, setores);
     }
 
     @Test
@@ -161,14 +163,14 @@ class CadastroServiceTests {
 
     @Test
     void deveRejeitarTecnicoSemSetor() {
-        var request = new UsuarioRequest("Ana", "ana@example.com", "123", TipoUsuario.TECNICO, null);
+        var request = new UsuarioRequest("Ana", "ana@example.com", "123", TipoUsuario.TECNICO, null, "Chamados@123");
         assertThrows(RegraNegocioException.class, () -> usuarioService.criar(request));
         verify(usuarios, never()).save(any());
     }
 
     @Test
     void deveRejeitarUsuarioComSetorInexistente() {
-        var request = new UsuarioRequest("Ana", "ana@example.com", "123", TipoUsuario.TECNICO, 99L);
+        var request = new UsuarioRequest("Ana", "ana@example.com", "123", TipoUsuario.TECNICO, 99L, "Chamados@123");
         assertThrows(RecursoNaoEncontradoException.class, () -> usuarioService.criar(request));
         verify(usuarios, never()).save(any());
     }
@@ -188,6 +190,6 @@ class CadastroServiceTests {
     }
 
     private UsuarioRequest solicitante() {
-        return new UsuarioRequest("Ana", "ana@example.com", "123", TipoUsuario.SOLICITANTE, null);
+        return new UsuarioRequest("Ana", "ana@example.com", "123", TipoUsuario.SOLICITANTE, null, "Chamados@123");
     }
 }

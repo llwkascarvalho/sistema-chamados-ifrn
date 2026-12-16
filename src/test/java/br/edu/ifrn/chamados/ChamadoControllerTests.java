@@ -27,8 +27,6 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 import br.edu.ifrn.chamados.controller.ChamadoController;
-import br.edu.ifrn.chamados.dto.chamado.AssumirChamadoRequest;
-import br.edu.ifrn.chamados.dto.chamado.CancelarChamadoRequest;
 import br.edu.ifrn.chamados.dto.chamado.ChamadoResponse;
 import br.edu.ifrn.chamados.dto.chamado.InteracaoRequest;
 import br.edu.ifrn.chamados.dto.chamado.InteracaoResponse;
@@ -79,7 +77,7 @@ class ChamadoControllerTests {
         var data = LocalDateTime.now();
         when(service.buscar(10L)).thenReturn(new ChamadoResponse(10L, "Sem rede", "Wi-Fi", "Sala 1",
                 Prioridade.MEDIA, StatusChamado.EM_ATENDIMENTO, data, null, null, 1L, 1L, 2L,
-                List.of(new InteracaoResponse(5L, "Verificando", data, 2L))));
+                List.of(new InteracaoResponse(5L, "Verificando", data, 2L)), null, null));
         mockMvc.perform(get("/chamados/10"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(10))
                 .andExpect(jsonPath("$.interacoes[0].texto").value("Verificando"))
@@ -88,11 +86,11 @@ class ChamadoControllerTests {
 
     @Test
     void deveAssumirCom200() throws Exception {
-        when(service.assumir(eq(10L), any())).thenReturn(resposta(StatusChamado.EM_ATENDIMENTO));
+        when(service.assumir(eq(10L))).thenReturn(resposta(StatusChamado.EM_ATENDIMENTO));
         mockMvc.perform(patch("/chamados/10/assumir").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"tecnicoId\":2}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("EM_ATENDIMENTO"));
-        verify(service).assumir(10L, new AssumirChamadoRequest(2L));
+        verify(service).assumir(10L);
     }
 
     @Test
@@ -101,16 +99,16 @@ class ChamadoControllerTests {
         mockMvc.perform(patch("/chamados/10/resolver").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"tecnicoId\":2,\"solucao\":\"Cabo substituido\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("RESOLVIDO"));
-        verify(service).resolver(10L, new ResolverChamadoRequest(2L, "Cabo substituido"));
+        verify(service).resolver(10L, new ResolverChamadoRequest("Cabo substituido"));
     }
 
     @Test
     void deveCancelarCom200() throws Exception {
-        when(service.cancelar(eq(10L), any())).thenReturn(resposta(StatusChamado.CANCELADO));
+        when(service.cancelar(eq(10L))).thenReturn(resposta(StatusChamado.CANCELADO));
         mockMvc.perform(patch("/chamados/10/cancelar").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"solicitanteId\":1}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CANCELADO"));
-        verify(service).cancelar(10L, new CancelarChamadoRequest(1L));
+        verify(service).cancelar(10L);
     }
 
     @Test
@@ -121,14 +119,14 @@ class ChamadoControllerTests {
                 .content("{\"texto\":\"Mais detalhes\",\"autorId\":1}"))
                 .andExpect(status().isCreated()).andExpect(jsonPath("$.id").value(5))
                 .andExpect(jsonPath("$.dataHora").isNotEmpty());
-        verify(service).registrarInteracao(10L, new InteracaoRequest("Mais detalhes", 1L));
+        verify(service).registrarInteracao(10L, new InteracaoRequest("Mais detalhes"));
     }
 
     @Test
     void deveRejeitarCamposObrigatoriosAntesDoService() throws Exception {
         mockMvc.perform(post("/chamados").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest());
-        for (String acao : List.of("assumir", "resolver", "cancelar")) {
+        for (String acao : List.of("resolver")) {
             mockMvc.perform(patch("/chamados/10/" + acao).contentType(MediaType.APPLICATION_JSON).content("{}"))
                     .andExpect(status().isBadRequest());
         }
@@ -166,7 +164,7 @@ class ChamadoControllerTests {
 
     @Test
     void deveRetornar409ParaViolacaoDeRegra() throws Exception {
-        when(service.assumir(eq(10L), any())).thenThrow(new RegraNegocioException("Tecnico de outro setor"));
+        when(service.assumir(eq(10L))).thenThrow(new RegraNegocioException("Tecnico de outro setor"));
         mockMvc.perform(patch("/chamados/10/assumir").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"tecnicoId\":2}"))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.mensagem").value("Tecnico de outro setor"))
@@ -175,6 +173,6 @@ class ChamadoControllerTests {
 
     private ChamadoResponse resposta(StatusChamado status) {
         return new ChamadoResponse(10L, "Sem rede", "Wi-Fi indisponivel", "Sala 1", Prioridade.MEDIA,
-                status, LocalDateTime.now(), null, null, 1L, 1L, null, List.of());
+                status, LocalDateTime.now(), null, null, 1L, 1L, null, List.of(), null, null);
     }
 }

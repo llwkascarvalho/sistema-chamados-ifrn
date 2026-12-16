@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.edu.ifrn.chamados.dto.chamado.ChamadoResumoResponse;
 import br.edu.ifrn.chamados.dto.usuario.UsuarioRequest;
+import br.edu.ifrn.chamados.dto.usuario.UsuarioAtualizacaoRequest;
 import br.edu.ifrn.chamados.dto.usuario.UsuarioResponse;
 import br.edu.ifrn.chamados.model.StatusChamado;
 import br.edu.ifrn.chamados.model.TipoUsuario;
@@ -60,4 +62,13 @@ public class UsuarioController {
     public UsuarioResponse atualizar(@PathVariable Long id, @Valid @RequestBody UsuarioRequest request) {
         return usuarioService.atualizar(id, request);
     }
+
+    @PatchMapping("/{id}")
+    public UsuarioResponse atualizarParcial(@PathVariable Long id,
+            @Valid @RequestBody UsuarioAtualizacaoRequest request) {
+        return usuarioService.atualizarParcial(id, request);
+    }
+
+    @PatchMapping("/{id}/desativar")
+    public UsuarioResponse desativar(@PathVariable Long id) { return usuarioService.desativar(id); }
 }

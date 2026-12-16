@@ -6,6 +6,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.edu.ifrn.chamados.dto.usuario.UsuarioRequest;
+import br.edu.ifrn.chamados.dto.usuario.UsuarioAtualizacaoRequest;
+import org.springframework.security.access.prepost.PreAuthorize;
 import br.edu.ifrn.chamados.dto.usuario.UsuarioResponse;
 import br.edu.ifrn.chamados.exception.RecursoNaoEncontradoException;
 import br.edu.ifrn.chamados.exception.RegraNegocioException;
@@ -14,6 +16,8 @@ import br.edu.ifrn.chamados.model.TipoUsuario;
 import br.edu.ifrn.chamados.model.Usuario;
 import br.edu.ifrn.chamados.repository.SetorRepository;
 import br.edu.ifrn.chamados.repository.UsuarioRepository;
+import br.edu.ifrn.chamados.mapper.UsuarioMapper;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -21,15 +25,18 @@ import lombok.RequiredArgsConstructor;
 @Transactional(readOnly = true)
 public class UsuarioService {
 
+    private final UsuarioMapper mapper;
+    private final PasswordEncoder passwordEncoder;
+
     private final UsuarioRepository usuarioRepository;
     private final SetorRepository setorRepository;
 
     public Page<UsuarioResponse> listar(String nome, TipoUsuario tipo, Long setorId, Pageable pageable) {
-        return usuarioRepository.listar(nome, tipo, setorId, pageable).map(this::resposta);
+        return usuarioRepository.listar(nome, tipo, setorId, pageable).map(mapper::toResponse);
     }
 
     public UsuarioResponse buscar(Long id) {
-        return resposta(buscarEntidade(id));
+        return mapper.toResponse(buscarEntidade(id));
     }
 
     @Transactional
@@ -37,9 +44,9 @@ public class UsuarioService {
         if (usuarioRepository.existsByEmailIgnoreCase(request.email())) {
             throw new RegraNegocioException("Email ja cadastrado");
         }
-        Usuario usuario = new Usuario();
+        Usuario usuario = mapper.toEntity(request);
         preencher(usuario, request);
-        return resposta(usuarioRepository.save(usuario));
+        return mapper.toResponse(usuarioRepository.save(usuario));
     }
 
     @Transactional
@@ -49,7 +56,33 @@ public class UsuarioService {
             throw new RegraNegocioException("Email ja cadastrado");
         }
         preencher(usuario, request);
-        return resposta(usuarioRepository.save(usuario));
+        return mapper.toResponse(usuarioRepository.save(usuario));
+    }
+
+    @Transactional
+    public UsuarioResponse atualizarParcial(Long id, UsuarioAtualizacaoRequest request) {
+        Usuario usuario = buscarEntidade(id);
+        if (request.email() != null && usuarioRepository.existsByEmailIgnoreCaseAndIdNot(request.email(), id)) {
+            throw new RegraNegocioException("Email ja cadastrado");
+        }
+        if (request.setorId() != null) {
+            usuario.setSetor(setorRepository.findById(request.setorId())
+                    .orElseThrow(() -> new RecursoNaoEncontradoException("Setor nao encontrado")));
+        }
+        mapper.atualizarParcial(request, usuario);
+        if (request.senha() != null) usuario.setSenha(passwordEncoder.encode(request.senha()));
+        return mapper.toResponse(usuarioRepository.save(usuario));
+    }
+
+    @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
+    public UsuarioResponse desativar(Long id) {
+        Usuario usuario = buscarEntidade(id);
+        if (usuario.getTipo() != TipoUsuario.TECNICO) {
+            throw new RegraNegocioException("Apenas tecnicos podem ser desativados por esta operacao");
+        }
+        usuario.setAtivo(false);
+        return mapper.toResponse(usuarioRepository.save(usuario));
     }
 
     private void preencher(Usuario usuario, UsuarioRequest request) {
@@ -61,10 +94,8 @@ public class UsuarioService {
             setor = setorRepository.findById(request.setorId())
                     .orElseThrow(() -> new RecursoNaoEncontradoException("Setor nao encontrado"));
         }
-        usuario.setNome(request.nome());
-        usuario.setEmail(request.email());
-        usuario.setMatricula(request.matricula());
-        usuario.setTipo(request.tipo());
+        mapper.atualizar(request, usuario);
+        usuario.setSenha(passwordEncoder.encode(request.senha()));
         usuario.setSetor(setor);
     }
 
@@ -73,9 +104,4 @@ public class UsuarioService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuario nao encontrado"));
     }
 
-    private UsuarioResponse resposta(Usuario usuario) {
-        Long setorId = usuario.getSetor() == null ? null : usuario.getSetor().getId();
-        return new UsuarioResponse(usuario.getId(), usuario.getNome(), usuario.getEmail(),
-                usuario.getMatricula(), usuario.getTipo(), setorId);
-    }
 }

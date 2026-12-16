@@ -12,8 +12,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import br.edu.ifrn.chamados.dto.categoria.CategoriaRequest;
-import br.edu.ifrn.chamados.dto.chamado.AssumirChamadoRequest;
-import br.edu.ifrn.chamados.dto.chamado.CancelarChamadoRequest;
 import br.edu.ifrn.chamados.dto.chamado.ChamadoRequest;
 import br.edu.ifrn.chamados.dto.chamado.InteracaoRequest;
 import br.edu.ifrn.chamados.dto.chamado.ResolverChamadoRequest;
@@ -51,25 +49,25 @@ class ValidacaoDtosTests {
                 new SetorRequest(" ", "COTIC"),
                 new SetorRequest("TI", "A".repeat(21)),
                 new CategoriaRequest("Rede", "Descricao", null),
-                new UsuarioRequest("Ana", "email-invalido", "123", TipoUsuario.SOLICITANTE, null),
-                new UsuarioRequest("Ana", "ana@example.com", "123", null, null),
-                new ChamadoRequest("Titulo", "Descricao", "Sala", null, 0L, 1L),
-                new ChamadoRequest("Titulo", "Descricao", "A".repeat(201), null, 1L, 1L),
-                new AssumirChamadoRequest(null),
-                new ResolverChamadoRequest(1L, " "),
-                new CancelarChamadoRequest(-1L),
-                new InteracaoRequest(" ", 1L));
+                new UsuarioRequest("Ana", "email-invalido", "123", TipoUsuario.SOLICITANTE, null, "Chamados@123"),
+                new UsuarioRequest("Ana", "ana@example.com", "123", null, null, "Chamados@123"),
+                new ChamadoRequest("Titulo", "Descricao", "Sala", null, 0L),
+                new ChamadoRequest("Titulo", "Descricao", "A".repeat(201), null, 1L),
+
+                new ResolverChamadoRequest(" "),
+
+                new InteracaoRequest(" "));
     }
 
     @Test
     void deveAceitarAberturaSemPrioridade() {
-        var requisicao = new ChamadoRequest("Wi-Fi", "Sem conexao", "Sala 1", null, 1L, 1L);
+        var requisicao = new ChamadoRequest("Wi-Fi", "Sem conexao", "Sala 1", null, 1L);
         assertTrue(validator.validate(requisicao).isEmpty());
     }
 
     @Test
     void deveAceitarSolicitanteSemSetor() {
-        var requisicao = new UsuarioRequest("Ana", "ana@example.com", "123", TipoUsuario.SOLICITANTE, null);
+        var requisicao = new UsuarioRequest("Ana", "ana@example.com", "123", TipoUsuario.SOLICITANTE, null, "Chamados@123");
         assertTrue(validator.validate(requisicao).isEmpty());
     }
 }

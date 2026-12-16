@@ -16,6 +16,8 @@ import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.access.AccessDeniedException;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -70,6 +72,16 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             default -> "Nao foi possivel processar a requisicao";
         };
         return ResponseEntity.status(status).headers(headers).body(erro(status, mensagem, request));
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<Object> tratarAutenticacao(AuthenticationException ex, WebRequest request) {
+        return resposta(HttpStatus.UNAUTHORIZED, "Credenciais invalidas ou usuario desativado", request);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<Object> tratarAcessoNegado(AccessDeniedException ex, WebRequest request) {
+        return resposta(HttpStatus.FORBIDDEN, "Acesso negado", request);
     }
 
     @ExceptionHandler(Exception.class)

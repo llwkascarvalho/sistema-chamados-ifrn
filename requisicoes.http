@@ -1,379 +1,468 @@
 @baseUrl = http://localhost:8080
-
-# Execute as requisicoes na ordem. Os titulos indicam os erros esperados.
-# IDs de usuarios e setor da migration V2; ajuste se forem alterados.
-@solicitanteId = 1
-@outroSolicitanteId = 2
-@tecnicoId = 3
-@outroTecnicoId = 4
-@setorChamadoId = 1
-@categoriaChamadoId = {{criarCategoriaChamado.response.body.$.id}}
+@adminEmail = admin@ifrn.local
+@adminSenha = Admin@123
+@senhaTeste = Chamados@123
+@tokenInvalido = token-invalido
+# Execute em ordem usando REST Client. Os titulos indicam o status esperado.
+@solicitanteId = {{registrarSolicitante.response.body.$.id}}
+@emailSolicitante = {{registrarSolicitante.response.body.$.email}}
+@outroSolicitanteId = {{registrarOutroSolicitante.response.body.$.id}}
+@emailOutroSolicitante = {{registrarOutroSolicitante.response.body.$.email}}
+@tokenSolicitante = {{loginSolicitante.response.body.$.token}}
+@tokenOutroSolicitante = {{loginOutroSolicitante.response.body.$.token}}
+@tokenAdmin = {{loginAdmin.response.body.$.token}}
+@setorId = {{criarSetor.response.body.$.id}}
+@outroSetorId = {{criarOutroSetor.response.body.$.id}}
+@categoriaId = {{criarCategoria.response.body.$.id}}
+@outraCategoriaId = {{criarOutraCategoria.response.body.$.id}}
+@tecnicoId = {{criarTecnico.response.body.$.id}}
+@emailTecnico = {{criarTecnico.response.body.$.email}}
+@outroTecnicoId = {{criarOutroTecnico.response.body.$.id}}
+@emailOutroTecnico = {{criarOutroTecnico.response.body.$.email}}
+@tokenTecnico = {{loginTecnico.response.body.$.token}}
+@tokenOutroTecnico = {{loginOutroTecnico.response.body.$.token}}
 @chamadoId = {{abrirChamado.response.body.$.id}}
 @chamadoCancelarId = {{abrirParaCancelar.response.body.$.id}}
-@setorId = {{criarSetor.response.body.$.id}}
-@categoriaId = {{criarCategoria.response.body.$.id}}
-@usuarioId = {{criarUsuario.response.body.$.id}}
+@setorAuxiliarId = {{criarSetorAuxiliar.response.body.$.id}}
+@siglaAuxiliar = {{criarSetorAuxiliar.response.body.$.sigla}}
+@categoriaAuxiliarId = {{criarCategoriaAuxiliar.response.body.$.id}}
 
-### Criar setor
+### registrarSolicitante (esperado 201)
+# @name registrarSolicitante
+POST {{baseUrl}}/auth/registrar
+Content-Type: application/json
+
+{
+  "nome": "Solicitante demonstracao",
+  "email": "solicitante.{{$guid}}@example.com",
+  "matricula": "DEMO-SOL",
+  "senha": "{{senhaTeste}}"
+}
+
+### registrarOutroSolicitante (esperado 201)
+# @name registrarOutroSolicitante
+POST {{baseUrl}}/auth/registrar
+Content-Type: application/json
+
+{
+  "nome": "Solicitante demonstracao",
+  "email": "outro.{{$guid}}@example.com",
+  "matricula": "DEMO-SOL",
+  "senha": "{{senhaTeste}}"
+}
+
+### loginSolicitante (esperado 200)
+# @name loginSolicitante
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{emailSolicitante}}",
+  "senha": "{{senhaTeste}}"
+}
+
+### loginOutroSolicitante (esperado 200)
+# @name loginOutroSolicitante
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{emailOutroSolicitante}}",
+  "senha": "{{senhaTeste}}"
+}
+
+### loginAdmin (esperado 200)
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "senha": "{{adminSenha}}"
+}
+
+### semToken (esperado 401)
+# @name semToken
+GET {{baseUrl}}/setores
+
+### tokenInvalido (esperado 401)
+# @name tokenInvalido
+GET {{baseUrl}}/setores
+Authorization: Bearer {{tokenInvalido}}
+
+### criarSetor (esperado 201)
 # @name criarSetor
 POST {{baseUrl}}/setores
+Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
 {
-  "nome": "Setor de apoio",
-  "sigla": "APOIO"
+  "nome": "Setor demonstracao",
+  "sigla": "DEMO-{{$timestamp}}"
 }
 
-### Listar setores
-GET {{baseUrl}}/setores?nome=apoio&page=0&size=10&sort=nome,asc
-
-### Buscar setor
-GET {{baseUrl}}/setores/{{setorId}}
-
-### Atualizar setor
-PUT {{baseUrl}}/setores/{{setorId}}
-Content-Type: application/json
-
-{
-  "nome": "Setor de apoio ao ensino",
-  "sigla": "APOIO"
-}
-
-### Sigla duplicada: 409
+### criarOutroSetor (esperado 201)
+# @name criarOutroSetor
 POST {{baseUrl}}/setores
+Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
 {
   "nome": "Outro setor",
-  "sigla": "APOIO"
+  "sigla": "OUT-{{$timestamp}}"
 }
 
-### Criar categoria
+### criarCategoria (esperado 201)
 # @name criarCategoria
 POST {{baseUrl}}/categorias
+Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
 {
-  "nome": "Equipamentos",
-  "descricao": "Problemas nos equipamentos de apoio",
+  "nome": "Rede demonstracao",
+  "descricao": "Problemas de conexao",
   "setorId": {{setorId}}
 }
 
-### Listar categorias
-GET {{baseUrl}}/categorias?nome=equip&setorId={{setorId}}&page=0&size=10&sort=nome,asc
-
-### Buscar categoria
-GET {{baseUrl}}/categorias/{{categoriaId}}
-
-### Listar categorias do setor
-GET {{baseUrl}}/setores/{{setorId}}/categorias?nome=equip&page=0&size=10
-
-### Atualizar categoria
-PUT {{baseUrl}}/categorias/{{categoriaId}}
-Content-Type: application/json
-
-{
-  "nome": "Equipamentos de sala",
-  "descricao": "Problemas nos equipamentos das salas de aula",
-  "setorId": {{setorId}}
-}
-
-### Setor com categoria vinculada: 409
-DELETE {{baseUrl}}/setores/{{setorId}}
-
-### Criar solicitante
-# @name criarUsuario
-POST {{baseUrl}}/usuarios
-Content-Type: application/json
-
-{
-  "nome": "Maria Costa",
-  "email": "maria.costa+{{$guid}}@example.com",
-  "matricula": "20260100",
-  "tipo": "SOLICITANTE"
-}
-
-### Listar usuarios
-GET {{baseUrl}}/usuarios?nome=maria&tipo=SOLICITANTE&page=0&size=10&sort=nome,asc
-
-### Listar tecnicos de um setor
-GET {{baseUrl}}/usuarios?tipo=TECNICO&setorId={{setorId}}
-
-### Buscar usuario
-GET {{baseUrl}}/usuarios/{{usuarioId}}
-
-### Atualizar usuario mantendo o proprio email
-PUT {{baseUrl}}/usuarios/{{usuarioId}}
-Content-Type: application/json
-
-{
-  "nome": "Maria Costa Silva",
-  "email": "{{criarUsuario.response.body.$.email}}",
-  "matricula": "20260100",
-  "tipo": "SOLICITANTE"
-}
-
-### Email duplicado: 409
-POST {{baseUrl}}/usuarios
-Content-Type: application/json
-
-{
-  "nome": "Outra pessoa",
-  "email": "{{criarUsuario.response.body.$.email}}",
-  "matricula": "20260101",
-  "tipo": "SOLICITANTE"
-}
-
-### Email invalido: 400
-POST {{baseUrl}}/usuarios
-Content-Type: application/json
-
-{
-  "nome": "Maria",
-  "email": "invalido",
-  "matricula": "20260101",
-  "tipo": "SOLICITANTE"
-}
-
-### Tecnico sem setor: 409
-POST {{baseUrl}}/usuarios
-Content-Type: application/json
-
-{
-  "nome": "Pedro Lima",
-  "email": "pedro.lima@example.com",
-  "matricula": "20260102",
-  "tipo": "TECNICO"
-}
-
-### Excluir categoria sem chamados
-DELETE {{baseUrl}}/categorias/{{categoriaId}}
-
-### Categoria excluida: 404
-GET {{baseUrl}}/categorias/{{categoriaId}}
-
-### Excluir setor sem vinculos
-DELETE {{baseUrl}}/setores/{{setorId}}
-
-
-### Criar categoria para os chamados de teste
-# @name criarCategoriaChamado
+### criarOutraCategoria (esperado 201)
+# @name criarOutraCategoria
 POST {{baseUrl}}/categorias
+Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
 {
-  "nome": "Rede de teste HTTP",
-  "descricao": "Categoria usada pelas requisicoes deste arquivo",
-  "setorId": {{setorChamadoId}}
+  "nome": "Rede demonstracao",
+  "descricao": "Problemas de conexao",
+  "setorId": {{outroSetorId}}
 }
 
-### Tecnico tentando abrir chamado: 409
-POST {{baseUrl}}/chamados
+### criarTecnico (esperado 201)
+# @name criarTecnico
+POST {{baseUrl}}/usuarios
+Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
 {
-  "titulo": "Sem rede",
-  "descricao": "Sem conexao",
-  "local": "Sala 1",
-  "solicitanteId": {{tecnicoId}},
-  "categoriaId": {{categoriaChamadoId}}
+  "nome": "Tecnico demonstracao",
+  "email": "tecnico.{{$guid}}@example.com",
+  "matricula": "DEMO-TEC",
+  "tipo": "TECNICO",
+  "setorId": {{setorId}},
+  "senha": "{{senhaTeste}}"
 }
 
-### Abrir chamado sem prioridade (usa MEDIA)
+### criarOutroTecnico (esperado 201)
+# @name criarOutroTecnico
+POST {{baseUrl}}/usuarios
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "nome": "Tecnico demonstracao",
+  "email": "outro.tecnico.{{$guid}}@example.com",
+  "matricula": "DEMO-TEC",
+  "tipo": "TECNICO",
+  "setorId": {{outroSetorId}},
+  "senha": "{{senhaTeste}}"
+}
+
+### listarUsuarios (esperado 200)
+# @name listarUsuarios
+GET {{baseUrl}}/usuarios?tipo=TECNICO&setorId={{setorId}}&page=0&size=10&sort=nome,asc
+Authorization: Bearer {{tokenAdmin}}
+
+### buscarUsuario (esperado 200)
+# @name buscarUsuario
+GET {{baseUrl}}/usuarios/{{tecnicoId}}
+Authorization: Bearer {{tokenAdmin}}
+
+### atualizarUsuario (esperado 200)
+# @name atualizarUsuario
+PUT {{baseUrl}}/usuarios/{{tecnicoId}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "nome": "Tecnico atualizado",
+  "email": "{{emailTecnico}}",
+  "matricula": "DEMO-TEC",
+  "tipo": "TECNICO",
+  "setorId": {{setorId}},
+  "senha": "{{senhaTeste}}"
+}
+
+### atualizarUsuarioParcial (esperado 200)
+# @name atualizarUsuarioParcial
+PATCH {{baseUrl}}/usuarios/{{tecnicoId}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "nome": "Tecnico responsavel"
+}
+
+### loginTecnico (esperado 200)
+# @name loginTecnico
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{emailTecnico}}",
+  "senha": "{{senhaTeste}}"
+}
+
+### loginOutroTecnico (esperado 200)
+# @name loginOutroTecnico
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{emailOutroTecnico}}",
+  "senha": "{{senhaTeste}}"
+}
+
+### cadastroNegado (esperado 403)
+# @name cadastroNegado
+POST {{baseUrl}}/setores
+Authorization: Bearer {{tokenSolicitante}}
+Content-Type: application/json
+
+{
+  "nome": "Negado",
+  "sigla": "NEGADO"
+}
+
+### abrirChamado (esperado 201)
 # @name abrirChamado
 POST {{baseUrl}}/chamados
+Authorization: Bearer {{tokenSolicitante}}
 Content-Type: application/json
 
 {
-  "titulo": "Wi-Fi indisponivel",
-  "descricao": "Nao consigo conectar a rede",
+  "titulo": "Sem Wi-Fi",
+  "descricao": "Nao consigo conectar",
   "local": "Laboratorio 1",
-  "solicitanteId": {{solicitanteId}},
-  "categoriaId": {{categoriaChamadoId}}
+  "categoriaId": {{categoriaId}}
 }
 
-### Consultar detalhes e historico
+### buscarChamado (esperado 200)
+# @name buscarChamado
 GET {{baseUrl}}/chamados/{{chamadoId}}
+Authorization: Bearer {{tokenSolicitante}}
 
-### Solicitante acrescenta detalhes antes do atendimento
-POST {{baseUrl}}/chamados/{{chamadoId}}/interacoes
-Content-Type: application/json
+### listarChamados (esperado 200)
+# @name listarChamados
+GET {{baseUrl}}/chamados?status=ABERTO&categoriaId={{categoriaId}}&page=0&size=10&sort=dataAbertura,desc
+Authorization: Bearer {{tokenSolicitante}}
 
-{
-  "texto": "O problema acontece em todos os computadores da sala",
-  "autorId": {{solicitanteId}}
-}
-
-### Tecnico de outro setor: 409
-PATCH {{baseUrl}}/chamados/{{chamadoId}}/assumir
-Content-Type: application/json
-
-{
-  "tecnicoId": {{outroTecnicoId}}
-}
-
-### Tecnico do setor assume
-PATCH {{baseUrl}}/chamados/{{chamadoId}}/assumir
-Content-Type: application/json
-
-{
-  "tecnicoId": {{tecnicoId}}
-}
-
-### Tecnico atribuido registra andamento
-POST {{baseUrl}}/chamados/{{chamadoId}}/interacoes
-Content-Type: application/json
-
-{
-  "texto": "Vou verificar o ponto de acesso",
-  "autorId": {{tecnicoId}}
-}
-
-### Interacao por usuario que nao participa do chamado: 409
-POST {{baseUrl}}/chamados/{{chamadoId}}/interacoes
-Content-Type: application/json
-
-{
-  "texto": "Mensagem de terceiro",
-  "autorId": {{outroSolicitanteId}}
-}
-
-### Resolucao por outro tecnico: 409
-PATCH {{baseUrl}}/chamados/{{chamadoId}}/resolver
-Content-Type: application/json
-
-{
-  "tecnicoId": {{outroTecnicoId}},
-  "solucao": "Tentativa de encerrar por outro tecnico"
-}
-
-### Cancelamento depois de assumir: 409
-PATCH {{baseUrl}}/chamados/{{chamadoId}}/cancelar
-Content-Type: application/json
-
-{
-  "solicitanteId": {{solicitanteId}}
-}
-
-### Solucao vazia: 400
-PATCH {{baseUrl}}/chamados/{{chamadoId}}/resolver
-Content-Type: application/json
-
-{
-  "tecnicoId": {{tecnicoId}},
-  "solucao": " "
-}
-
-### Resolver pelo tecnico atribuido
-PATCH {{baseUrl}}/chamados/{{chamadoId}}/resolver
-Content-Type: application/json
-
-{
-  "tecnicoId": {{tecnicoId}},
-  "solucao": "Cabo do ponto de acesso substituido"
-}
-
-### Consultar chamado resolvido com as interacoes
+### outroDonoNegado (esperado 403)
+# @name outroDonoNegado
 GET {{baseUrl}}/chamados/{{chamadoId}}
+Authorization: Bearer {{tokenOutroSolicitante}}
 
-### Interacao apos encerramento: 409
+### outroSetorNegado (esperado 403)
+# @name outroSetorNegado
+PATCH {{baseUrl}}/chamados/{{chamadoId}}/assumir
+Authorization: Bearer {{tokenOutroTecnico}}
+
+### assumirChamado (esperado 200)
+# @name assumirChamado
+PATCH {{baseUrl}}/chamados/{{chamadoId}}/assumir
+Authorization: Bearer {{tokenTecnico}}
+
+### interacaoSolicitante (esperado 201)
+# @name interacaoSolicitante
 POST {{baseUrl}}/chamados/{{chamadoId}}/interacoes
+Authorization: Bearer {{tokenSolicitante}}
 Content-Type: application/json
 
 {
-  "texto": "Nova informacao",
-  "autorId": {{solicitanteId}}
+  "texto": "Acompanhando atendimento"
 }
 
-### Abrir outro chamado para cancelar
+### interacaoTecnico (esperado 201)
+# @name interacaoTecnico
+POST {{baseUrl}}/chamados/{{chamadoId}}/interacoes
+Authorization: Bearer {{tokenTecnico}}
+Content-Type: application/json
+
+{
+  "texto": "Acompanhando atendimento"
+}
+
+### resolverChamado (esperado 200)
+# @name resolverChamado
+PATCH {{baseUrl}}/chamados/{{chamadoId}}/resolver
+Authorization: Bearer {{tokenTecnico}}
+Content-Type: application/json
+
+{
+  "solucao": "Ponto de acesso reiniciado"
+}
+
+### consultarHistorico (esperado 200)
+# @name consultarHistorico
+GET {{baseUrl}}/chamados/{{chamadoId}}
+Authorization: Bearer {{tokenSolicitante}}
+
+### chamadosDoUsuario (esperado 200)
+# @name chamadosDoUsuario
+GET {{baseUrl}}/usuarios/{{solicitanteId}}/chamados?status=RESOLVIDO&page=0&size=10
+Authorization: Bearer {{tokenSolicitante}}
+
+### listarComoAdmin (esperado 200)
+# @name listarComoAdmin
+GET {{baseUrl}}/chamados?categoriaId={{categoriaId}}
+Authorization: Bearer {{tokenAdmin}}
+
+### interacaoEncerrado (esperado 409)
+# @name interacaoEncerrado
+POST {{baseUrl}}/chamados/{{chamadoId}}/interacoes
+Authorization: Bearer {{tokenSolicitante}}
+Content-Type: application/json
+
+{
+  "texto": "Tentativa apos encerramento"
+}
+
+### abrirParaCancelar (esperado 201)
 # @name abrirParaCancelar
 POST {{baseUrl}}/chamados
+Authorization: Bearer {{tokenSolicitante}}
 Content-Type: application/json
 
 {
-  "titulo": "Computador sem conexao",
-  "descricao": "Nao consigo acessar a internet",
-  "local": "Sala 2",
-  "prioridade": "ALTA",
-  "solicitanteId": {{solicitanteId}},
-  "categoriaId": {{categoriaChamadoId}}
+  "titulo": "Pedido duplicado",
+  "descricao": "Nao consigo conectar",
+  "local": "Laboratorio 1",
+  "categoriaId": {{categoriaId}}
 }
 
-### Cancelamento por outro solicitante: 409
+### cancelarChamado (esperado 200)
+# @name cancelarChamado
 PATCH {{baseUrl}}/chamados/{{chamadoCancelarId}}/cancelar
+Authorization: Bearer {{tokenSolicitante}}
+
+### criarSetorAuxiliar (esperado 201)
+# @name criarSetorAuxiliar
+POST {{baseUrl}}/setores
+Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
 {
-  "solicitanteId": {{outroSolicitanteId}}
+  "nome": "Setor auxiliar",
+  "sigla": "AUX-{{$timestamp}}"
 }
 
-### Cancelar pelo proprio solicitante
-PATCH {{baseUrl}}/chamados/{{chamadoCancelarId}}/cancelar
+### listarSetores (esperado 200)
+# @name listarSetores
+GET {{baseUrl}}/setores?nome=auxiliar&page=0&size=10
+Authorization: Bearer {{tokenAdmin}}
+
+### buscarSetor (esperado 200)
+# @name buscarSetor
+GET {{baseUrl}}/setores/{{setorAuxiliarId}}
+Authorization: Bearer {{tokenAdmin}}
+
+### atualizarSetor (esperado 200)
+# @name atualizarSetor
+PUT {{baseUrl}}/setores/{{setorAuxiliarId}}
+Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
 {
-  "solicitanteId": {{solicitanteId}}
+  "nome": "Setor auxiliar atualizado",
+  "sigla": "{{siglaAuxiliar}}"
 }
 
-### Consultar chamado cancelado
-GET {{baseUrl}}/chamados/{{chamadoCancelarId}}
-
-### Assumir chamado cancelado: 409
-PATCH {{baseUrl}}/chamados/{{chamadoCancelarId}}/assumir
+### criarCategoriaAuxiliar (esperado 201)
+# @name criarCategoriaAuxiliar
+POST {{baseUrl}}/categorias
+Authorization: Bearer {{tokenAdmin}}
 Content-Type: application/json
 
 {
-  "tecnicoId": {{tecnicoId}}
+  "nome": "Categoria auxiliar",
+  "descricao": "Exemplo",
+  "setorId": {{setorAuxiliarId}}
 }
 
+### buscarCategoria (esperado 200)
+# @name buscarCategoria
+GET {{baseUrl}}/categorias/{{categoriaAuxiliarId}}
+Authorization: Bearer {{tokenAdmin}}
 
-### Categoria com chamados vinculados: 409
-DELETE {{baseUrl}}/categorias/{{categoriaChamadoId}}
+### listarCategorias (esperado 200)
+# @name listarCategorias
+GET {{baseUrl}}/categorias?setorId={{setorAuxiliarId}}&page=0&size=10
+Authorization: Bearer {{tokenAdmin}}
 
-### Setor com chamados vinculados: 409
-DELETE {{baseUrl}}/setores/{{setorChamadoId}}
+### categoriasDoSetor (esperado 200)
+# @name categoriasDoSetor
+GET {{baseUrl}}/setores/{{setorAuxiliarId}}/categorias?page=0&size=10
+Authorization: Bearer {{tokenSolicitante}}
 
-### Chamado inexistente: 404
+### atualizarCategoria (esperado 200)
+# @name atualizarCategoria
+PUT {{baseUrl}}/categorias/{{categoriaAuxiliarId}}
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "nome": "Categoria atualizada",
+  "descricao": "Descricao atualizada",
+  "setorId": {{setorAuxiliarId}}
+}
+
+### excluirCategoria (esperado 204)
+# @name excluirCategoria
+DELETE {{baseUrl}}/categorias/{{categoriaAuxiliarId}}
+Authorization: Bearer {{tokenAdmin}}
+
+### excluirSetor (esperado 204)
+# @name excluirSetor
+DELETE {{baseUrl}}/setores/{{setorAuxiliarId}}
+Authorization: Bearer {{tokenAdmin}}
+
+### categoriaVinculada (esperado 409)
+# @name categoriaVinculada
+DELETE {{baseUrl}}/categorias/{{categoriaId}}
+Authorization: Bearer {{tokenAdmin}}
+
+### setorVinculado (esperado 409)
+# @name setorVinculado
+DELETE {{baseUrl}}/setores/{{setorId}}
+Authorization: Bearer {{tokenAdmin}}
+
+### chamadoInexistente (esperado 404)
+# @name chamadoInexistente
 GET {{baseUrl}}/chamados/9223372036854775807
+Authorization: Bearer {{tokenSolicitante}}
 
-### Listar chamados com paginacao e ordenacao
-GET {{baseUrl}}/chamados?page=0&size=10&sort=dataAbertura,desc
+### dadosInvalidos (esperado 400)
+# @name dadosInvalidos
+POST {{baseUrl}}/chamados
+Authorization: Bearer {{tokenSolicitante}}
+Content-Type: application/json
 
-### Combinar status, prioridade e setor
-GET {{baseUrl}}/chamados?status=ABERTO&prioridade=ALTA&setorId={{setorChamadoId}}&page=0&size=10
+{}
 
-### Combinar os oito filtros
-GET {{baseUrl}}/chamados?status=RESOLVIDO&prioridade=MEDIA&setorId={{setorChamadoId}}&categoriaId={{categoriaChamadoId}}&solicitanteId={{solicitanteId}}&tecnicoId={{tecnicoId}}&dataInicio=2026-10-01T00:00:00&dataFim=2026-10-31T23:59:59.999999&page=0&size=10&sort=dataAbertura,desc
+### desativarTecnico (esperado 200)
+# @name desativarTecnico
+PATCH {{baseUrl}}/usuarios/{{tecnicoId}}/desativar
+Authorization: Bearer {{tokenAdmin}}
 
-### Filtrar apenas pelo inicio do periodo
-GET {{baseUrl}}/chamados?dataInicio=2026-10-01T00:00:00
+### tokenDesativado (esperado 401)
+# @name tokenDesativado
+GET {{baseUrl}}/setores
+Authorization: Bearer {{tokenTecnico}}
 
-### Filtrar apenas pelo fim do periodo
-GET {{baseUrl}}/chamados?dataFim=2026-10-31T23:59:59.999999
+### loginDesativado (esperado 401)
+# @name loginDesativado
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
 
-### Conferir limite de pagina (retorna size 50)
-GET {{baseUrl}}/chamados?size=100
-
-### Chamados abertos pelo solicitante
-GET {{baseUrl}}/usuarios/{{solicitanteId}}/chamados?page=0&size=10&sort=dataAbertura,desc
-
-### Chamados do solicitante filtrados por status
-GET {{baseUrl}}/usuarios/{{solicitanteId}}/chamados?status=RESOLVIDO&page=0&size=10
-
-### Chamados atribuidos ao tecnico
-GET {{baseUrl}}/usuarios/{{tecnicoId}}/chamados?page=0&size=10&sort=dataAbertura,desc
-
-### Intervalo invertido: 400
-GET {{baseUrl}}/chamados?dataInicio=2026-10-10T00:00:00&dataFim=2026-10-01T00:00:00
-
-### Enum de filtro invalido: 400
-GET {{baseUrl}}/chamados?status=INVALIDO
-
-### Data invalida: 400
-GET {{baseUrl}}/chamados?dataInicio=ontem
-
-### ID de filtro invalido: 400
-GET {{baseUrl}}/chamados?setorId=-1
-
-### Usuario inexistente: 404
-GET {{baseUrl}}/usuarios/9223372036854775807/chamados
+{
+  "email": "{{emailTecnico}}",
+  "senha": "{{senhaTeste}}"
+}

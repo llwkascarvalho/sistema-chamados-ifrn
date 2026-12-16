@@ -1,4 +1,8 @@
 package br.edu.ifrn.chamados;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.junit.jupiter.api.AfterEach;
+
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -23,8 +27,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
 import br.edu.ifrn.chamados.dto.categoria.CategoriaRequest;
-import br.edu.ifrn.chamados.dto.chamado.AssumirChamadoRequest;
-import br.edu.ifrn.chamados.dto.chamado.CancelarChamadoRequest;
 import br.edu.ifrn.chamados.dto.chamado.ChamadoFiltro;
 import br.edu.ifrn.chamados.dto.chamado.ChamadoRequest;
 import br.edu.ifrn.chamados.dto.chamado.ChamadoResumoResponse;
@@ -44,6 +46,16 @@ import jakarta.persistence.EntityManager;
 @SpringBootTest
 @Transactional
 class ListagemPersistenciaTests {
+    @org.junit.jupiter.api.BeforeEach
+    void autenticarAdmin() {
+        var admin = new br.edu.ifrn.chamados.model.Usuario();
+        admin.setId(999L); admin.setTipo(br.edu.ifrn.chamados.model.TipoUsuario.ADMIN);
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(admin, null, admin.getAuthorities()));
+    }
+    @AfterEach
+    void limparAutenticacao() { SecurityContextHolder.clearContext(); }
+
 
     private final ChamadoService chamados;
     private final SetorService setores;
@@ -91,14 +103,18 @@ class ListagemPersistenciaTests {
 
         aberto = abrir(solicitante1, categoria1, Prioridade.ALTA, 1);
         atendimento = abrir(solicitante1, categoria1, Prioridade.MEDIA, 5);
-        chamados.assumir(atendimento, new AssumirChamadoRequest(tecnico1));
+        como(tecnico1);
+        chamados.assumir(atendimento);
         resolvido = abrir(solicitante2, categoria2, Prioridade.BAIXA, 20);
-        chamados.assumir(resolvido, new AssumirChamadoRequest(tecnico2));
-        chamados.resolver(resolvido, new ResolverChamadoRequest(tecnico2, "Tomada substituida"));
+        como(tecnico2);
+        chamados.assumir(resolvido);
+        chamados.resolver(resolvido, new ResolverChamadoRequest("Tomada substituida"));
         cancelado = abrir(solicitante1, categoria1, Prioridade.ALTA, 10);
-        chamados.cancelar(cancelado, new CancelarChamadoRequest(solicitante1));
+        como(solicitante1);
+        chamados.cancelar(cancelado);
         entityManager.flush();
         entityManager.clear();
+        autenticarAdmin();
     }
 
     @Test
@@ -208,12 +224,14 @@ class ListagemPersistenciaTests {
     }
 
     private Long criarUsuario(String nome, String email, TipoUsuario tipo, Long setorId) {
-        return usuarios.criar(new UsuarioRequest(nome, email, "20260100", tipo, setorId)).id();
+        return usuarios.criar(new UsuarioRequest(nome, email, "20260100", tipo, setorId, "Chamados@123")).id();
     }
 
+    private void como(Long usuarioId) { AutenticacaoTeste.como(entityManager.find(br.edu.ifrn.chamados.model.Usuario.class, usuarioId)); }
+
     private Long abrir(Long solicitanteId, Long categoriaId, Prioridade prioridade, int dia) {
-        Long id = chamados.abrir(new ChamadoRequest("Teste de listagem", "Problema", "Sala 1", prioridade,
-                solicitanteId, categoriaId)).id();
+        como(solicitanteId);
+        Long id = chamados.abrir(new ChamadoRequest("Teste de listagem", "Problema", "Sala 1", prioridade, categoriaId)).id();
         entityManager.find(Chamado.class, id).setDataAbertura(data(dia));
         return id;
     }

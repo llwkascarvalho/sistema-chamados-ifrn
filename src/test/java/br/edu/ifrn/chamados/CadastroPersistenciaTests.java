@@ -61,12 +61,12 @@ class CadastroPersistenciaTests {
         var setor = setores.criar(new SetorRequest("Setor de teste", "TEST-CAD"));
         var categoria = categorias.criar(new CategoriaRequest("Rede teste", "Wi-Fi", setor.id()));
         var usuario = usuarios.criar(new UsuarioRequest("Ana teste", "cadastro.teste@example.com",
-                "123", TipoUsuario.SOLICITANTE, null));
+                "123", TipoUsuario.SOLICITANTE, null, "Chamados@123"));
 
         setores.atualizar(setor.id(), new SetorRequest("Setor atualizado", setor.sigla()));
         categorias.atualizar(categoria.id(), new CategoriaRequest("Rede atualizada", "Internet", setor.id()));
         usuarios.atualizar(usuario.id(), new UsuarioRequest("Ana atualizada", usuario.email(),
-                "456", TipoUsuario.SOLICITANTE, null));
+                "456", TipoUsuario.SOLICITANTE, null, "Chamados@123"));
         entityManager.flush();
         entityManager.clear();
 
@@ -88,7 +88,7 @@ class CadastroPersistenciaTests {
         var setor = setores.criar(new SetorRequest("Setor de teste", "TEST-CAD"));
         categorias.criar(new CategoriaRequest("Rede de teste", "Wi-Fi", setor.id()));
         usuarios.criar(new UsuarioRequest("Ana teste", "cadastro.teste@example.com",
-                "123", TipoUsuario.TECNICO, setor.id()));
+                "123", TipoUsuario.TECNICO, setor.id(), "Chamados@123"));
         var pagina = PageRequest.of(0, 10, Sort.by("nome"));
 
         assertEquals(1, setores.listar("sETor de TESTE", pagina).getTotalElements());
@@ -103,7 +103,7 @@ class CadastroPersistenciaTests {
     @Test
     void deveListarSolicitanteSemSetorQuandoFiltrosForemOmitidos() {
         var usuario = usuarios.criar(new UsuarioRequest("Solicitante teste", "cadastro.teste@example.com",
-                "123", TipoUsuario.SOLICITANTE, null));
+                "123", TipoUsuario.SOLICITANTE, null, "Chamados@123"));
         var pagina = PageRequest.of(0, 50);
         assertTrue(usuarios.listar(null, null, null, pagina).stream().anyMatch(u -> u.id().equals(usuario.id())));
         assertEquals(1, usuarios.listar("SOLICITANTE TESTE", null, null, pagina).getTotalElements());
@@ -113,11 +113,11 @@ class CadastroPersistenciaTests {
     void deveRejeitarDuplicidadesSemDiferenciarMaiusculas() {
         setores.criar(new SetorRequest("Setor de teste", "TEST-CAD"));
         usuarios.criar(new UsuarioRequest("Ana teste", "cadastro.teste@example.com",
-                "123", TipoUsuario.SOLICITANTE, null));
+                "123", TipoUsuario.SOLICITANTE, null, "Chamados@123"));
         assertThrows(RegraNegocioException.class,
                 () -> setores.criar(new SetorRequest("Outro setor", "test-cad")));
         assertThrows(RegraNegocioException.class, () -> usuarios.criar(new UsuarioRequest(
-                "Outra pessoa", "CADASTRO.TESTE@example.com", "456", TipoUsuario.SOLICITANTE, null)));
+                "Outra pessoa", "CADASTRO.TESTE@example.com", "456", TipoUsuario.SOLICITANTE, null, "Chamados@123")));
     }
 
     @ParameterizedTest
@@ -126,7 +126,7 @@ class CadastroPersistenciaTests {
         var setor = setores.criar(new SetorRequest("Setor de teste", "TEST-CAD"));
         var categoria = categorias.criar(new CategoriaRequest("Rede teste", "Wi-Fi", setor.id()));
         var usuario = usuarios.criar(new UsuarioRequest("Ana teste", "cadastro.teste@example.com",
-                "123", TipoUsuario.SOLICITANTE, null));
+                "123", TipoUsuario.SOLICITANTE, null, "Chamados@123"));
         Chamado chamado = new Chamado();
         chamado.setTitulo("Sem conexao");
         chamado.setDescricao("Wi-Fi indisponivel");

@@ -101,10 +101,10 @@ class CadastroControllerTests {
     @Test
     void deveCriarUsuarioComStatus201ELocation() throws Exception {
         when(usuarios.criar(any())).thenReturn(
-                new UsuarioResponse(3L, "Ana", "ana@example.com", "123", TipoUsuario.SOLICITANTE, null));
+                new UsuarioResponse(3L, "Ana", "ana@example.com", "123", TipoUsuario.SOLICITANTE, null, true));
         mockMvc.perform(post("/usuarios").contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"nome":"Ana","email":"ana@example.com","matricula":"123","tipo":"SOLICITANTE"}
+                        {"nome":"Ana","email":"ana@example.com","matricula":"123","tipo":"SOLICITANTE","senha":"Chamados@123"}
                         """))
                 .andExpect(status().isCreated()).andExpect(header().string("Location", "/usuarios/3"));
     }
@@ -128,7 +128,7 @@ class CadastroControllerTests {
                 .andExpect(status().isOk());
         mockMvc.perform(put("/usuarios/3").contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"nome":"Ana","email":"ana@example.com","matricula":"123","tipo":"SOLICITANTE"}
+                        {"nome":"Ana","email":"ana@example.com","matricula":"123","tipo":"SOLICITANTE","senha":"Chamados@123"}
                         """))
                 .andExpect(status().isOk());
         verify(setores).atualizar(eq(1L), any());
@@ -200,7 +200,7 @@ class CadastroControllerTests {
         when(usuarios.criar(any())).thenThrow(new RegraNegocioException("Email ja cadastrado"));
         mockMvc.perform(post("/usuarios").contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"nome":"Ana","email":"ana@example.com","matricula":"123","tipo":"SOLICITANTE"}
+                        {"nome":"Ana","email":"ana@example.com","matricula":"123","tipo":"SOLICITANTE","senha":"Chamados@123"}
                         """))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.mensagem").value("Email ja cadastrado"));
     }

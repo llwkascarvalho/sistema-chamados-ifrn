@@ -52,7 +52,7 @@ class ApiExceptionHandlerTests {
     @Test
     void deveRetornar400ComOsCamposInvalidos() throws Exception {
         mockMvc.perform(post("/teste/usuarios").contentType(MediaType.APPLICATION_JSON).content("""
-                {"nome":" ","email":"invalido","matricula":"123","tipo":"SOLICITANTE"}
+                {"nome":" ","email":"invalido","matricula":"123","tipo":"SOLICITANTE","senha":"Chamados@123"}
                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.timestamp").isNotEmpty())
@@ -63,7 +63,7 @@ class ApiExceptionHandlerTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"{", "{\"tipo\":\"ADMIN\"}"})
+    @ValueSource(strings = {"{", "{\"tipo\":\"INVALIDO\"}"})
     void deveRetornar400ParaJsonOuEnumInvalido(String json) throws Exception {
         mockMvc.perform(post("/teste/usuarios").contentType(MediaType.APPLICATION_JSON).content(json))
                 .andExpect(status().isBadRequest())
@@ -114,7 +114,7 @@ class ApiExceptionHandlerTests {
     @Test
     void deveAceitarRequisicaoValida() throws Exception {
         mockMvc.perform(post("/teste/usuarios").contentType(MediaType.APPLICATION_JSON).content("""
-                {"nome":"Ana","email":"ana@example.com","matricula":"123","tipo":"SOLICITANTE"}
+                {"nome":"Ana","email":"ana@example.com","matricula":"123","tipo":"SOLICITANTE","senha":"Chamados@123"}
                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nome").value("Ana"));

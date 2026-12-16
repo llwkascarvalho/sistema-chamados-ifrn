@@ -14,12 +14,15 @@ import br.edu.ifrn.chamados.repository.CategoriaRepository;
 import br.edu.ifrn.chamados.repository.ChamadoRepository;
 import br.edu.ifrn.chamados.repository.SetorRepository;
 import br.edu.ifrn.chamados.repository.UsuarioRepository;
+import br.edu.ifrn.chamados.mapper.SetorMapper;
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class SetorService {
+
+    private final SetorMapper mapper;
 
     private final SetorRepository setorRepository;
     private final CategoriaRepository categoriaRepository;
@@ -28,11 +31,11 @@ public class SetorService {
 
     public Page<SetorResponse> listar(String nome, Pageable pageable) {
         return setorRepository.findByNomeContainingIgnoreCase(nome == null ? "" : nome, pageable)
-                .map(this::resposta);
+                .map(mapper::toResponse);
     }
 
     public SetorResponse buscar(Long id) {
-        return resposta(buscarEntidade(id));
+        return mapper.toResponse(buscarEntidade(id));
     }
 
     @Transactional
@@ -40,10 +43,8 @@ public class SetorService {
         if (setorRepository.existsBySiglaIgnoreCase(request.sigla())) {
             throw new RegraNegocioException("Sigla ja cadastrada");
         }
-        Setor setor = new Setor();
-        setor.setNome(request.nome());
-        setor.setSigla(request.sigla());
-        return resposta(setorRepository.save(setor));
+        Setor setor = mapper.toEntity(request);
+        return mapper.toResponse(setorRepository.save(setor));
     }
 
     @Transactional
@@ -52,9 +53,8 @@ public class SetorService {
         if (setorRepository.existsBySiglaIgnoreCaseAndIdNot(request.sigla(), id)) {
             throw new RegraNegocioException("Sigla ja cadastrada");
         }
-        setor.setNome(request.nome());
-        setor.setSigla(request.sigla());
-        return resposta(setorRepository.save(setor));
+        mapper.atualizar(request, setor);
+        return mapper.toResponse(setorRepository.save(setor));
     }
 
     @Transactional
@@ -74,7 +74,4 @@ public class SetorService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Setor nao encontrado"));
     }
 
-    private SetorResponse resposta(Setor setor) {
-        return new SetorResponse(setor.getId(), setor.getNome(), setor.getSigla());
-    }
 }

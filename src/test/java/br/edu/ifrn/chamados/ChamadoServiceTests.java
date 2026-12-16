@@ -1,5 +1,7 @@
 package br.edu.ifrn.chamados;
 
+import br.edu.ifrn.chamados.mapper.*;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -13,6 +15,10 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -22,8 +28,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import br.edu.ifrn.chamados.dto.chamado.AssumirChamadoRequest;
-import br.edu.ifrn.chamados.dto.chamado.CancelarChamadoRequest;
 import br.edu.ifrn.chamados.dto.chamado.ChamadoRequest;
 import br.edu.ifrn.chamados.dto.chamado.InteracaoRequest;
 import br.edu.ifrn.chamados.dto.chamado.ResolverChamadoRequest;
@@ -45,6 +49,9 @@ import br.edu.ifrn.chamados.service.ChamadoService;
 
 @ExtendWith(MockitoExtension.class)
 class ChamadoServiceTests {
+    @AfterEach
+    void limparAutenticacao() { AutenticacaoTeste.limpar(); }
+
 
     @Mock private ChamadoRepository chamados;
     @Mock private UsuarioRepository usuarios;
@@ -58,7 +65,7 @@ class ChamadoServiceTests {
 
     @BeforeEach
     void configurar() {
-        service = new ChamadoService(chamados, usuarios, categorias, interacoes);
+        service = new ChamadoService(new ChamadoMapperImpl(new InteracaoMapperImpl()), new InteracaoMapperImpl(), chamados, usuarios, categorias, interacoes, new br.edu.ifrn.chamados.security.UsuarioAutenticado());
         Setor setor = new Setor();
         setor.setId(1L);
         solicitante = usuario(1L, TipoUsuario.SOLICITANTE, null);
@@ -66,6 +73,8 @@ class ChamadoServiceTests {
         categoria = new Categoria();
         categoria.setId(1L);
         categoria.setSetor(setor);
+
+        AutenticacaoTeste.como(solicitante);
     }
 
     @Test
@@ -89,19 +98,20 @@ class ChamadoServiceTests {
 
     @Test
     void deveRejeitarAberturaPorTecnico() {
-        when(usuarios.findById(1L)).thenReturn(Optional.of(tecnico));
-        assertThrows(RegraNegocioException.class, () -> service.abrir(abertura(null)));
+        AutenticacaoTeste.como(tecnico);
+        assertThrows(AccessDeniedException.class, () -> service.abrir(abertura(null)));
         verify(chamados, never()).save(any());
     }
 
     @Test
-    void deveRejeitarSolicitanteInexistente() {
-        assertThrows(RecursoNaoEncontradoException.class, () -> service.abrir(abertura(null)));
+    void deveExigirAutenticacaoParaAbrir() {
+        AutenticacaoTeste.limpar();
+        assertThrows(AuthenticationCredentialsNotFoundException.class, () -> service.abrir(abertura(null)));
     }
 
     @Test
     void deveRejeitarCategoriaInexistente() {
-        when(usuarios.findById(1L)).thenReturn(Optional.of(solicitante));
+        AutenticacaoTeste.como(solicitante);
         assertThrows(RecursoNaoEncontradoException.class, () -> service.abrir(abertura(null)));
         verify(chamados, never()).save(any());
     }
@@ -124,22 +134,22 @@ class ChamadoServiceTests {
     @Test
     void deveRetornarErroParaChamadoInexistenteEmTodasAsAcoes() {
         assertThrows(RecursoNaoEncontradoException.class, () -> service.buscar(99L));
+        AutenticacaoTeste.como(tecnico);
+        assertThrows(RecursoNaoEncontradoException.class, () -> service.assumir(99L));
         assertThrows(RecursoNaoEncontradoException.class,
-                () -> service.assumir(99L, new AssumirChamadoRequest(2L)));
+                () -> service.resolver(99L, new ResolverChamadoRequest("Resolvido")));
+        AutenticacaoTeste.como(solicitante);
+        assertThrows(RecursoNaoEncontradoException.class, () -> service.cancelar(99L));
         assertThrows(RecursoNaoEncontradoException.class,
-                () -> service.resolver(99L, new ResolverChamadoRequest(2L, "Resolvido")));
-        assertThrows(RecursoNaoEncontradoException.class,
-                () -> service.cancelar(99L, new CancelarChamadoRequest(1L)));
-        assertThrows(RecursoNaoEncontradoException.class,
-                () -> service.registrarInteracao(99L, new InteracaoRequest("Teste", 1L)));
+                () -> service.registrarInteracao(99L, new InteracaoRequest("Teste")));
     }
 
     @Test
     void deveAssumirComTecnicoDoSetor() {
         prepararChamado(StatusChamado.ABERTO);
-        when(usuarios.findById(2L)).thenReturn(Optional.of(tecnico));
+        AutenticacaoTeste.como(tecnico);
         permitirSalvar();
-        var response = service.assumir(10L, new AssumirChamadoRequest(2L));
+        var response = service.assumir(10L);
         assertEquals(StatusChamado.EM_ATENDIMENTO, response.status());
         assertEquals(2L, response.tecnicoId());
         assertNull(response.dataFechamento());
@@ -149,7 +159,8 @@ class ChamadoServiceTests {
     @EnumSource(value = StatusChamado.class, names = "ABERTO", mode = EnumSource.Mode.EXCLUDE)
     void deveImpedirAssumirChamadoQueNaoEstaAberto(StatusChamado status) {
         prepararChamado(status);
-        assertThrows(RegraNegocioException.class, () -> service.assumir(10L, new AssumirChamadoRequest(2L)));
+        AutenticacaoTeste.como(tecnico);
+        assertThrows(RegraNegocioException.class, () -> service.assumir(10L));
         verify(chamados, never()).save(any());
     }
 
@@ -159,32 +170,32 @@ class ChamadoServiceTests {
         Setor outroSetor = new Setor();
         outroSetor.setId(2L);
         tecnico.setSetor(outroSetor);
-        when(usuarios.findById(2L)).thenReturn(Optional.of(tecnico));
-        assertThrows(RegraNegocioException.class, () -> service.assumir(10L, new AssumirChamadoRequest(2L)));
+        AutenticacaoTeste.como(tecnico);
+        assertThrows(AccessDeniedException.class, () -> service.assumir(10L));
         verify(chamados, never()).save(any());
     }
 
     @Test
     void deveImpedirSolicitanteDeAssumir() {
         prepararChamado(StatusChamado.ABERTO);
-        when(usuarios.findById(1L)).thenReturn(Optional.of(solicitante));
-        assertThrows(RegraNegocioException.class, () -> service.assumir(10L, new AssumirChamadoRequest(1L)));
+        AutenticacaoTeste.como(solicitante);
+        assertThrows(AccessDeniedException.class, () -> service.assumir(10L));
     }
 
     @Test
     void deveImpedirTecnicoSemSetorDeAssumir() {
         prepararChamado(StatusChamado.ABERTO);
         tecnico.setSetor(null);
-        when(usuarios.findById(2L)).thenReturn(Optional.of(tecnico));
-        assertThrows(RegraNegocioException.class, () -> service.assumir(10L, new AssumirChamadoRequest(2L)));
+        AutenticacaoTeste.como(tecnico);
+        assertThrows(AccessDeniedException.class, () -> service.assumir(10L));
     }
 
     @Test
     void deveResolverComTecnicoAtribuidoESolucao() {
         prepararChamado(StatusChamado.EM_ATENDIMENTO);
-        when(usuarios.findById(2L)).thenReturn(Optional.of(tecnico));
+        AutenticacaoTeste.como(tecnico);
         permitirSalvar();
-        var response = service.resolver(10L, new ResolverChamadoRequest(2L, "Cabo substituido"));
+        var response = service.resolver(10L, new ResolverChamadoRequest("Cabo substituido"));
         assertEquals(StatusChamado.RESOLVIDO, response.status());
         assertEquals("Cabo substituido", response.solucao());
         assertNotNull(response.dataFechamento());
@@ -194,17 +205,18 @@ class ChamadoServiceTests {
     @EnumSource(value = StatusChamado.class, names = "EM_ATENDIMENTO", mode = EnumSource.Mode.EXCLUDE)
     void deveImpedirResolverForaDeAtendimento(StatusChamado status) {
         prepararChamado(status);
+        AutenticacaoTeste.como(tecnico);
         assertThrows(RegraNegocioException.class,
-                () -> service.resolver(10L, new ResolverChamadoRequest(2L, "Cabo substituido")));
+                () -> service.resolver(10L, new ResolverChamadoRequest("Cabo substituido")));
         verify(chamados, never()).save(any());
     }
 
     @Test
     void deveImpedirOutroTecnicoDeResolver() {
         prepararChamado(StatusChamado.EM_ATENDIMENTO);
-        when(usuarios.findById(3L)).thenReturn(Optional.of(usuario(3L, TipoUsuario.TECNICO, tecnico.getSetor())));
-        assertThrows(RegraNegocioException.class,
-                () -> service.resolver(10L, new ResolverChamadoRequest(3L, "Cabo substituido")));
+        AutenticacaoTeste.como(usuario(3L, TipoUsuario.TECNICO, tecnico.getSetor()));
+        assertThrows(AccessDeniedException.class,
+                () -> service.resolver(10L, new ResolverChamadoRequest("Cabo substituido")));
         verify(chamados, never()).save(any());
     }
 
@@ -213,18 +225,18 @@ class ChamadoServiceTests {
     @ValueSource(strings = {" ", "\n\t"})
     void deveExigirSolucaoNoService(String solucao) {
         prepararChamado(StatusChamado.EM_ATENDIMENTO);
-        when(usuarios.findById(2L)).thenReturn(Optional.of(tecnico));
+        AutenticacaoTeste.como(tecnico);
         assertThrows(RegraNegocioException.class,
-                () -> service.resolver(10L, new ResolverChamadoRequest(2L, solucao)));
+                () -> service.resolver(10L, new ResolverChamadoRequest(solucao)));
         verify(chamados, never()).save(any());
     }
 
     @Test
     void deveCancelarPeloProprioSolicitante() {
         prepararChamado(StatusChamado.ABERTO);
-        when(usuarios.findById(1L)).thenReturn(Optional.of(solicitante));
+        AutenticacaoTeste.como(solicitante);
         permitirSalvar();
-        var response = service.cancelar(10L, new CancelarChamadoRequest(1L));
+        var response = service.cancelar(10L);
         assertEquals(StatusChamado.CANCELADO, response.status());
         assertNotNull(response.dataFechamento());
     }
@@ -233,15 +245,15 @@ class ChamadoServiceTests {
     @EnumSource(value = StatusChamado.class, names = "ABERTO", mode = EnumSource.Mode.EXCLUDE)
     void deveImpedirCancelarDepoisDaAbertura(StatusChamado status) {
         prepararChamado(status);
-        assertThrows(RegraNegocioException.class, () -> service.cancelar(10L, new CancelarChamadoRequest(1L)));
+        assertThrows(RegraNegocioException.class, () -> service.cancelar(10L));
         verify(chamados, never()).save(any());
     }
 
     @Test
     void deveImpedirCancelamentoPorOutroSolicitante() {
         prepararChamado(StatusChamado.ABERTO);
-        when(usuarios.findById(3L)).thenReturn(Optional.of(usuario(3L, TipoUsuario.SOLICITANTE, null)));
-        assertThrows(RegraNegocioException.class, () -> service.cancelar(10L, new CancelarChamadoRequest(3L)));
+        AutenticacaoTeste.como(usuario(3L, TipoUsuario.SOLICITANTE, null));
+        assertThrows(AccessDeniedException.class, () -> service.cancelar(10L));
         verify(chamados, never()).save(any());
     }
 
@@ -249,9 +261,9 @@ class ChamadoServiceTests {
     @ValueSource(longs = {1, 2})
     void devePermitirInteracoesDosParticipantes(Long autorId) {
         prepararChamado(StatusChamado.EM_ATENDIMENTO);
-        when(usuarios.findById(autorId)).thenReturn(Optional.of(autorId == 1 ? solicitante : tecnico));
+        AutenticacaoTeste.como(autorId == 1 ? solicitante : tecnico);
         when(interacoes.save(any(Interacao.class))).thenAnswer(invocacao -> invocacao.getArgument(0));
-        var response = service.registrarInteracao(10L, new InteracaoRequest("Verificando", autorId));
+        var response = service.registrarInteracao(10L, new InteracaoRequest("Verificando"));
         assertEquals(autorId, response.autorId());
         assertEquals("Verificando", response.texto());
         assertNotNull(response.dataHora());
@@ -261,18 +273,18 @@ class ChamadoServiceTests {
     @Test
     void devePermitirInteracaoDoSolicitanteAntesDeAtribuirTecnico() {
         prepararChamado(StatusChamado.ABERTO);
-        when(usuarios.findById(1L)).thenReturn(Optional.of(solicitante));
+        AutenticacaoTeste.como(solicitante);
         when(interacoes.save(any(Interacao.class))).thenAnswer(invocacao -> invocacao.getArgument(0));
-        assertEquals(1L, service.registrarInteracao(10L, new InteracaoRequest("Mais detalhes", 1L)).autorId());
+        assertEquals(1L, service.registrarInteracao(10L, new InteracaoRequest("Mais detalhes")).autorId());
     }
 
     @ParameterizedTest
     @EnumSource(value = TipoUsuario.class)
     void deveRejeitarInteracoesDeTerceiros(TipoUsuario tipo) {
         prepararChamado(StatusChamado.EM_ATENDIMENTO);
-        when(usuarios.findById(3L)).thenReturn(Optional.of(usuario(3L, tipo, tecnico.getSetor())));
-        assertThrows(RegraNegocioException.class,
-                () -> service.registrarInteracao(10L, new InteracaoRequest("Teste", 3L)));
+        AutenticacaoTeste.como(usuario(3L, tipo, tecnico.getSetor()));
+        assertThrows(AccessDeniedException.class,
+                () -> service.registrarInteracao(10L, new InteracaoRequest("Teste")));
         verify(interacoes, never()).save(any());
     }
 
@@ -281,26 +293,23 @@ class ChamadoServiceTests {
     void deveBloquearInteracoesDepoisDoEncerramento(StatusChamado status) {
         prepararChamado(status);
         assertThrows(RegraNegocioException.class,
-                () -> service.registrarInteracao(10L, new InteracaoRequest("Teste", 1L)));
+                () -> service.registrarInteracao(10L, new InteracaoRequest("Teste")));
         verify(interacoes, never()).save(any());
     }
 
     @Test
-    void deveRetornarErroParaAutoresInexistentes() {
-        Chamado chamado = prepararChamado(StatusChamado.ABERTO);
-        assertThrows(RecursoNaoEncontradoException.class,
-                () -> service.assumir(10L, new AssumirChamadoRequest(99L)));
-        assertThrows(RecursoNaoEncontradoException.class,
-                () -> service.cancelar(10L, new CancelarChamadoRequest(99L)));
-        assertThrows(RecursoNaoEncontradoException.class,
-                () -> service.registrarInteracao(10L, new InteracaoRequest("Teste", 99L)));
-        chamado.setStatus(StatusChamado.EM_ATENDIMENTO);
-        assertThrows(RecursoNaoEncontradoException.class,
-                () -> service.resolver(10L, new ResolverChamadoRequest(99L, "Resolvido")));
+    void deveExigirAutenticacaoNasAcoes() {
+        AutenticacaoTeste.limpar();
+        assertThrows(AuthenticationCredentialsNotFoundException.class, () -> service.assumir(10L));
+        assertThrows(AuthenticationCredentialsNotFoundException.class, () -> service.cancelar(10L));
+        assertThrows(AuthenticationCredentialsNotFoundException.class,
+                () -> service.registrarInteracao(10L, new InteracaoRequest("Teste")));
+        assertThrows(AuthenticationCredentialsNotFoundException.class,
+                () -> service.resolver(10L, new ResolverChamadoRequest("Resolvido")));
     }
 
     private void prepararAbertura() {
-        when(usuarios.findById(1L)).thenReturn(Optional.of(solicitante));
+        AutenticacaoTeste.como(solicitante);
         when(categorias.findById(1L)).thenReturn(Optional.of(categoria));
         permitirSalvar();
     }
@@ -310,7 +319,7 @@ class ChamadoServiceTests {
     }
 
     private ChamadoRequest abertura(Prioridade prioridade) {
-        return new ChamadoRequest("Sem rede", "Wi-Fi indisponivel", "Sala 1", prioridade, 1L, 1L);
+        return new ChamadoRequest("Sem rede", "Wi-Fi indisponivel", "Sala 1", prioridade, 1L);
     }
 
     private Chamado prepararChamado(StatusChamado status) {
@@ -322,7 +331,7 @@ class ChamadoServiceTests {
         if (status == StatusChamado.EM_ATENDIMENTO || status == StatusChamado.RESOLVIDO) {
             chamado.setTecnico(tecnico);
         }
-        when(chamados.findById(10L)).thenReturn(Optional.of(chamado));
+        org.mockito.Mockito.lenient().when(chamados.findById(10L)).thenReturn(Optional.of(chamado));
         return chamado;
     }
 
