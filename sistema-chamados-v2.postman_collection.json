@@ -1,0 +1,2195 @@
+{
+  "info": {
+    "name": "Sistema de Chamados IFRN - v2",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Execute inteira, em ordem, no Collection Runner. Ajuste baseUrl/adminEmail/adminSenha. Tokens e IDs automaticos; emails e siglas novos por execucao. Erros esperados nos titulos. Historicos permanecem no banco; somente o tecnico criado pela demonstracao e desativado."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@ifrn.local",
+      "type": "string"
+    },
+    {
+      "key": "adminSenha",
+      "value": "Admin@123",
+      "type": "string"
+    },
+    {
+      "key": "senhaTeste",
+      "value": "Chamados@123",
+      "type": "string"
+    },
+    {
+      "key": "tokenInvalido",
+      "value": "token-invalido",
+      "type": "string"
+    },
+    {
+      "key": "sufixo",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "solicitanteId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "emailSolicitante",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "outroSolicitanteId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "emailOutroSolicitante",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tokenSolicitante",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tokenOutroSolicitante",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tokenAdmin",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "setorId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "outroSetorId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "categoriaId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "outraCategoriaId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tecnicoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "emailTecnico",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "outroTecnicoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "emailOutroTecnico",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tokenTecnico",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tokenOutroTecnico",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "chamadoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "chamadoCancelarId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "setorAuxiliarId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "siglaAuxiliar",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "categoriaAuxiliarId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "noauth"
+  },
+  "item": [
+    {
+      "name": "01 Registro e autenticacao",
+      "item": [
+        {
+          "name": "registrarSolicitante (201)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/registrar",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Retorno esperado: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Solicitante demonstracao\",\n  \"email\": \"solicitante.{{sufixo}}@example.com\",\n  \"matricula\": \"DEMO-SOL\",\n  \"senha\": \"{{senhaTeste}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"sufixo\",pm.variables.replaceIn(\"{{$guid}}\").replace(/-/g,\"\").slice(0,12));",
+                  "pm.collectionVariables.unset(\"solicitanteId\");",
+                  "pm.collectionVariables.unset(\"emailSolicitante\");",
+                  "pm.collectionVariables.unset(\"outroSolicitanteId\");",
+                  "pm.collectionVariables.unset(\"emailOutroSolicitante\");",
+                  "pm.collectionVariables.unset(\"tokenSolicitante\");",
+                  "pm.collectionVariables.unset(\"tokenOutroSolicitante\");",
+                  "pm.collectionVariables.unset(\"tokenAdmin\");",
+                  "pm.collectionVariables.unset(\"setorId\");",
+                  "pm.collectionVariables.unset(\"outroSetorId\");",
+                  "pm.collectionVariables.unset(\"categoriaId\");",
+                  "pm.collectionVariables.unset(\"outraCategoriaId\");",
+                  "pm.collectionVariables.unset(\"tecnicoId\");",
+                  "pm.collectionVariables.unset(\"emailTecnico\");",
+                  "pm.collectionVariables.unset(\"outroTecnicoId\");",
+                  "pm.collectionVariables.unset(\"emailOutroTecnico\");",
+                  "pm.collectionVariables.unset(\"tokenTecnico\");",
+                  "pm.collectionVariables.unset(\"tokenOutroTecnico\");",
+                  "pm.collectionVariables.unset(\"chamadoId\");",
+                  "pm.collectionVariables.unset(\"chamadoCancelarId\");",
+                  "pm.collectionVariables.unset(\"setorAuxiliarId\");",
+                  "pm.collectionVariables.unset(\"siglaAuxiliar\");",
+                  "pm.collectionVariables.unset(\"categoriaAuxiliarId\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"solicitanteId\",pm.response.json().id);",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"emailSolicitante\",pm.response.json().email);",
+                  "pm.test(\"Cadastro publico sempre SOLICITANTE\",()=>pm.expect(pm.response.json().tipo).to.eql(\"SOLICITANTE\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "registrarOutroSolicitante (201)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/registrar",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Retorno esperado: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Solicitante demonstracao\",\n  \"email\": \"outro.{{sufixo}}@example.com\",\n  \"matricula\": \"DEMO-SOL\",\n  \"senha\": \"{{senhaTeste}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"outroSolicitanteId\",pm.response.json().id);",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"emailOutroSolicitante\",pm.response.json().email);",
+                  "pm.test(\"Cadastro publico sempre SOLICITANTE\",()=>pm.expect(pm.response.json().tipo).to.eql(\"SOLICITANTE\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "loginSolicitante (200)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Retorno esperado: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailSolicitante}}\",\n  \"senha\": \"{{senhaTeste}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"tokenSolicitante\",pm.response.json().token);",
+                  "pm.test(\"Token Bearer com expiracao\", () => { const b=pm.response.json(); pm.expect(b.tipo).to.eql(\"Bearer\"); pm.expect(b.token.split(\".\")).to.have.lengthOf(3); pm.expect(Date.parse(b.expiraEm)).to.be.above(Date.now()); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "loginOutroSolicitante (200)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Retorno esperado: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailOutroSolicitante}}\",\n  \"senha\": \"{{senhaTeste}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"tokenOutroSolicitante\",pm.response.json().token);",
+                  "pm.test(\"Token Bearer com expiracao\", () => { const b=pm.response.json(); pm.expect(b.tipo).to.eql(\"Bearer\"); pm.expect(b.token.split(\".\")).to.have.lengthOf(3); pm.expect(Date.parse(b.expiraEm)).to.be.above(Date.now()); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "loginAdmin (200)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Retorno esperado: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"senha\": \"{{adminSenha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"tokenAdmin\",pm.response.json().token);",
+                  "pm.test(\"Token Bearer com expiracao\", () => { const b=pm.response.json(); pm.expect(b.tipo).to.eql(\"Bearer\"); pm.expect(b.token.split(\".\")).to.have.lengthOf(3); pm.expect(Date.parse(b.expiraEm)).to.be.above(Date.now()); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "semToken (401)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/setores",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Retorno esperado: 401."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Erro padronizado\", () => { const b=pm.response.json(); pm.expect(b).to.have.all.keys(\"timestamp\",\"status\",\"mensagem\",\"caminho\"); pm.expect(b.status).to.eql(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "tokenInvalido (401)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/setores",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenInvalido}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 401."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Erro padronizado\", () => { const b=pm.response.json(); pm.expect(b).to.have.all.keys(\"timestamp\",\"status\",\"mensagem\",\"caminho\"); pm.expect(b.status).to.eql(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Administracao",
+      "item": [
+        {
+          "name": "criarSetor (201)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/setores",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Setor demonstracao\",\n  \"sigla\": \"DEMO-{{sufixo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"setorId\",pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "criarOutroSetor (201)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/setores",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Outro setor\",\n  \"sigla\": \"OUT-{{sufixo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"outroSetorId\",pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "criarCategoria (201)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/categorias",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Rede demonstracao\",\n  \"descricao\": \"Problemas de conexao\",\n  \"setorId\": {{setorId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"categoriaId\",pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "criarOutraCategoria (201)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/categorias",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Rede demonstracao\",\n  \"descricao\": \"Problemas de conexao\",\n  \"setorId\": {{outroSetorId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"outraCategoriaId\",pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "criarTecnico (201)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/usuarios",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Tecnico demonstracao\",\n  \"email\": \"tecnico.{{sufixo}}@example.com\",\n  \"matricula\": \"DEMO-TEC\",\n  \"tipo\": \"TECNICO\",\n  \"setorId\": {{setorId}},\n  \"senha\": \"{{senhaTeste}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"tecnicoId\",pm.response.json().id);",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"emailTecnico\",pm.response.json().email);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "criarOutroTecnico (201)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/usuarios",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Tecnico demonstracao\",\n  \"email\": \"outro.tecnico.{{sufixo}}@example.com\",\n  \"matricula\": \"DEMO-TEC\",\n  \"tipo\": \"TECNICO\",\n  \"setorId\": {{outroSetorId}},\n  \"senha\": \"{{senhaTeste}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"outroTecnicoId\",pm.response.json().id);",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"emailOutroTecnico\",pm.response.json().email);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "listarUsuarios (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/usuarios?tipo=TECNICO&setorId={{setorId}}&page=0&size=10&sort=nome,asc",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "buscarUsuario (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/usuarios/{{tecnicoId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "atualizarUsuario (200)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/usuarios/{{tecnicoId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Tecnico atualizado\",\n  \"email\": \"{{emailTecnico}}\",\n  \"matricula\": \"DEMO-TEC\",\n  \"tipo\": \"TECNICO\",\n  \"setorId\": {{setorId}},\n  \"senha\": \"{{senhaTeste}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "atualizarUsuarioParcial (200)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/usuarios/{{tecnicoId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Tecnico responsavel\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"PATCH preserva email\",()=>pm.expect(pm.response.json().email).to.eql(pm.collectionVariables.get(\"emailTecnico\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "loginTecnico (200)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Retorno esperado: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailTecnico}}\",\n  \"senha\": \"{{senhaTeste}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"tokenTecnico\",pm.response.json().token);",
+                  "pm.test(\"Token Bearer com expiracao\", () => { const b=pm.response.json(); pm.expect(b.tipo).to.eql(\"Bearer\"); pm.expect(b.token.split(\".\")).to.have.lengthOf(3); pm.expect(Date.parse(b.expiraEm)).to.be.above(Date.now()); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "loginOutroTecnico (200)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Retorno esperado: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailOutroTecnico}}\",\n  \"senha\": \"{{senhaTeste}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"tokenOutroTecnico\",pm.response.json().token);",
+                  "pm.test(\"Token Bearer com expiracao\", () => { const b=pm.response.json(); pm.expect(b.tipo).to.eql(\"Bearer\"); pm.expect(b.token.split(\".\")).to.have.lengthOf(3); pm.expect(Date.parse(b.expiraEm)).to.be.above(Date.now()); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "cadastroNegado (403)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/setores",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenSolicitante}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 403.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Negado\",\n  \"sigla\": \"NEGADO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Erro padronizado\", () => { const b=pm.response.json(); pm.expect(b).to.have.all.keys(\"timestamp\",\"status\",\"mensagem\",\"caminho\"); pm.expect(b.status).to.eql(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Atendimento completo",
+      "item": [
+        {
+          "name": "abrirChamado (201)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/chamados",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenSolicitante}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Sem Wi-Fi\",\n  \"descricao\": \"Nao consigo conectar\",\n  \"local\": \"Laboratorio 1\",\n  \"categoriaId\": {{categoriaId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"chamadoId\",pm.response.json().id);",
+                  "pm.test(\"ABERTO, MEDIA e solicitante do token\",()=>{const b=pm.response.json();pm.expect(b.status).to.eql(\"ABERTO\");pm.expect(b.prioridade).to.eql(\"MEDIA\");pm.expect(b.solicitanteId).to.eql(Number(pm.collectionVariables.get(\"solicitanteId\")));});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "buscarChamado (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/chamados/{{chamadoId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenSolicitante}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "listarChamados (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/chamados?status=ABERTO&categoriaId={{categoriaId}}&page=0&size=10&sort=dataAbertura,desc",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenSolicitante}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "outroDonoNegado (403)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/chamados/{{chamadoId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOutroSolicitante}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 403."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Erro padronizado\", () => { const b=pm.response.json(); pm.expect(b).to.have.all.keys(\"timestamp\",\"status\",\"mensagem\",\"caminho\"); pm.expect(b.status).to.eql(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "outroSetorNegado (403)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/chamados/{{chamadoId}}/assumir",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenOutroTecnico}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 403."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Erro padronizado\", () => { const b=pm.response.json(); pm.expect(b).to.have.all.keys(\"timestamp\",\"status\",\"mensagem\",\"caminho\"); pm.expect(b.status).to.eql(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "assumirChamado (200)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/chamados/{{chamadoId}}/assumir",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenTecnico}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Tecnico autenticado atribuido\",()=>{const b=pm.response.json();pm.expect(b.status).to.eql(\"EM_ATENDIMENTO\");pm.expect(b.tecnicoId).to.eql(Number(pm.collectionVariables.get(\"tecnicoId\")));});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "interacaoSolicitante (201)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/chamados/{{chamadoId}}/interacoes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenSolicitante}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texto\": \"Acompanhando atendimento\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Autor autenticado\",()=>pm.expect(pm.response.json().autorId).to.eql(Number(pm.collectionVariables.get(\"solicitanteId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "interacaoTecnico (201)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/chamados/{{chamadoId}}/interacoes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenTecnico}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texto\": \"Acompanhando atendimento\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Autor autenticado\",()=>pm.expect(pm.response.json().autorId).to.eql(Number(pm.collectionVariables.get(\"tecnicoId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "resolverChamado (200)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/chamados/{{chamadoId}}/resolver",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenTecnico}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"solucao\": \"Ponto de acesso reiniciado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"RESOLVIDO com fechamento\",()=>{const b=pm.response.json();pm.expect(b.status).to.eql(\"RESOLVIDO\");pm.expect(b.dataFechamento).to.be.a(\"string\").and.not.empty;});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "consultarHistorico (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/chamados/{{chamadoId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenSolicitante}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Duas interacoes no historico\",()=>pm.expect(pm.response.json().interacoes).to.have.lengthOf(2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "chamadosDoUsuario (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/usuarios/{{solicitanteId}}/chamados?status=RESOLVIDO&page=0&size=10",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenSolicitante}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "listarComoAdmin (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/chamados?categoriaId={{categoriaId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "interacaoEncerrado (409)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/chamados/{{chamadoId}}/interacoes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenSolicitante}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 409.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texto\": \"Tentativa apos encerramento\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Erro padronizado\", () => { const b=pm.response.json(); pm.expect(b).to.have.all.keys(\"timestamp\",\"status\",\"mensagem\",\"caminho\"); pm.expect(b.status).to.eql(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Cancelamento",
+      "item": [
+        {
+          "name": "abrirParaCancelar (201)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/chamados",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenSolicitante}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Pedido duplicado\",\n  \"descricao\": \"Nao consigo conectar\",\n  \"local\": \"Laboratorio 1\",\n  \"categoriaId\": {{categoriaId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"chamadoCancelarId\",pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "cancelarChamado (200)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/chamados/{{chamadoCancelarId}}/cancelar",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenSolicitante}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"CANCELADO\",()=>pm.expect(pm.response.json().status).to.eql(\"CANCELADO\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 Cadastros auxiliares",
+      "item": [
+        {
+          "name": "criarSetorAuxiliar (201)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/setores",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Setor auxiliar\",\n  \"sigla\": \"AUX-{{sufixo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"setorAuxiliarId\",pm.response.json().id);",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"siglaAuxiliar\",pm.response.json().sigla);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "listarSetores (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/setores?nome=auxiliar&page=0&size=10",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "buscarSetor (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/setores/{{setorAuxiliarId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "atualizarSetor (200)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/setores/{{setorAuxiliarId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Setor auxiliar atualizado\",\n  \"sigla\": \"{{siglaAuxiliar}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "criarCategoriaAuxiliar (201)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/categorias",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Categoria auxiliar\",\n  \"descricao\": \"Exemplo\",\n  \"setorId\": {{setorAuxiliarId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"categoriaAuxiliarId\",pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "buscarCategoria (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/categorias/{{categoriaAuxiliarId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "listarCategorias (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/categorias?setorId={{setorAuxiliarId}}&page=0&size=10",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "categoriasDoSetor (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/setores/{{setorAuxiliarId}}/categorias?page=0&size=10",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenSolicitante}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "atualizarCategoria (200)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/categorias/{{categoriaAuxiliarId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Categoria atualizada\",\n  \"descricao\": \"Descricao atualizada\",\n  \"setorId\": {{setorAuxiliarId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "excluirCategoria (204)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/categorias/{{categoriaAuxiliarId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 204."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "excluirSetor (204)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/setores/{{setorAuxiliarId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 204."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "categoriaVinculada (409)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/categorias/{{categoriaId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 409."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Erro padronizado\", () => { const b=pm.response.json(); pm.expect(b).to.have.all.keys(\"timestamp\",\"status\",\"mensagem\",\"caminho\"); pm.expect(b.status).to.eql(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "setorVinculado (409)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/setores/{{setorId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 409."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Erro padronizado\", () => { const b=pm.response.json(); pm.expect(b).to.have.all.keys(\"timestamp\",\"status\",\"mensagem\",\"caminho\"); pm.expect(b.status).to.eql(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 Erros e desativacao",
+      "item": [
+        {
+          "name": "chamadoInexistente (404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/chamados/9223372036854775807",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenSolicitante}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 404."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Erro padronizado\", () => { const b=pm.response.json(); pm.expect(b).to.have.all.keys(\"timestamp\",\"status\",\"mensagem\",\"caminho\"); pm.expect(b.status).to.eql(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "dadosInvalidos (400)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/chamados",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenSolicitante}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Erro padronizado\", () => { const b=pm.response.json(); pm.expect(b).to.have.all.keys(\"timestamp\",\"status\",\"mensagem\",\"caminho\"); pm.expect(b.status).to.eql(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "desativarTecnico (200)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/usuarios/{{tecnicoId}}/desativar",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Tecnico inativo\",()=>pm.expect(pm.response.json().ativo).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "tokenDesativado (401)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/setores",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenTecnico}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Retorno esperado: 401."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Erro padronizado\", () => { const b=pm.response.json(); pm.expect(b).to.have.all.keys(\"timestamp\",\"status\",\"mensagem\",\"caminho\"); pm.expect(b.status).to.eql(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "loginDesativado (401)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Retorno esperado: 401.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailTecnico}}\",\n  \"senha\": \"{{senhaTeste}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Erro padronizado\", () => { const b=pm.response.json(); pm.expect(b).to.have.all.keys(\"timestamp\",\"status\",\"mensagem\",\"caminho\"); pm.expect(b.status).to.eql(pm.response.code); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"Resposta sem senha\",()=>{if(pm.response.code===204)return;function check(v){if(!v||typeof v!==\"object\")return;for(const k of Object.keys(v)){pm.expect(k).not.to.be.oneOf([\"senha\",\"password\"]);check(v[k]);}}check(pm.response.json());});"
+        ]
+      }
+    }
+  ]
+}
